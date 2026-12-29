@@ -1,0 +1,49 @@
+{
+  "demo": true,
+  "finished": true,
+  "v2": true,
+  "mode": "person",
+  "name": "小雨",
+  "habits": [
+    2,
+    2,
+    0
+  ],
+  "scene": "个人",
+  "question": "我有哪些做事习惯和优势？",
+  "context": "虚构人物，练习区分喜欢讨论和需要独处。",
+  "people": [
+    {
+      "rows": [
+        {
+          "basis": "",
+          "why": "",
+          "status": "待核"
+        },
+        {
+          "basis": "",
+          "why": "",
+          "status": "待核"
+        },
+        {
+          "basis": "",
+          "why": "",
+          "status": "待核"
+        },
+        {
+          "basis": "ISTJ〔MB-ISTJ〕",
+          "why": "",
+          "status": "待核"
+        },
+        {
+          "basis": "分析〔CS-01〕 责任〔CS-33〕",
+          "why": "",
+          "status": "待核"
+        }
+      ],
+      "yes": "上周先和同事聊了十分钟，回来独自写出了初稿。",
+      "no": "临时赶稿那次，讨论太久反而没留下足够时间整理。",
+      "alt": "提前约好讨论的时长，可能比单纯增加讨论次数更有用。"
+    }
+  ]
+}

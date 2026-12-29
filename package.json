@@ -1,0 +1,28 @@
+{
+  "dependencies": {
+    "cmdk": "1.1.1",
+    "esbuild": "^0.28.2",
+    "iztro": "^2.7.1",
+    "lucide-react": "1.96.0",
+    "lunar-javascript": "^1.7.9",
+    "nodemailer": "11.4.1",
+    "radix-ui": "1.10.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-dropzone": "20.2.3",
+    "sonner": "2.0.8"
+  },
+  "private": true,
+  "name": "duizhaobu",
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  },
+  "scripts": {
+    "build": "tsc --noEmit && node build.cjs",
+    "test": "node check-ui.cjs && node check-portrait.cjs && node check-reading.cjs && node check-people.cjs && node astro-dialogue/scripts/test-cn.cjs && node check-service.cjs && node check-roles.cjs && node check-score.cjs && node check-pair-ai.cjs",
+    "start": "node --env-file-if-exists=.env service.cjs",
+    "preview": "MAIL_PREVIEW=1 node service.cjs"
+  }
+}

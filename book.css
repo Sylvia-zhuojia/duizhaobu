@@ -1,0 +1,1997 @@
+.folio {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 18px 16px 60px;
+  color: #292835;
+  font:
+    16px/1.8 -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.folio h1,
+.folio h2,
+.folio h3,
+.folio p {
+  margin: 0;
+  line-height: 1.55;
+  color: inherit;
+  text-wrap: pretty;
+}
+.folio h1 {
+  font-size: 28px;
+  letter-spacing: -0.04em;
+}
+.folio h2 {
+  font-size: 23px;
+  letter-spacing: -0.02em;
+}
+.folio h3 {
+  font-size: 18px;
+}
+.folio p {
+  font-size: 16px;
+  line-height: 1.88;
+  margin-top: 6px;
+  color: #43404a;
+  white-space: pre-line;
+}
+.folioTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.folioTop p,
+.folio small,
+.folioNumber {
+  display: block;
+  color: #716671;
+  font-size: 13px;
+  line-height: 1.72;
+}
+.folioTop p {
+  margin: 0;
+}
+.folioNumber,
+.folioLead > small:first-child,
+.folioTop small {
+  font-weight: 650;
+  color: #a33d61;
+  letter-spacing: 0.06em;
+}
+.folioNumber {
+  margin: 0 0 10px;
+}
+.folioLead,
+.folioData,
+.folioBody,
+.folioPart > .folioItem {
+  padding: 26px 32px;
+  border-radius: 23px;
+  margin-bottom: 15px;
+  background: white;
+  border: 1px solid #ebe5e7;
+}
+.folioLead {
+  background: linear-gradient(120deg, #ffedf2, #fffbf1);
+  border-color: #f4dce4;
+}
+.folioLead h2 {
+  margin: 8px 0;
+  font-size: clamp(23px, 3vw, 30px);
+}
+.folioLead p {
+  font-size: 17px;
+}
+.folioPart + .folioPart {
+  margin-top: 26px;
+}
+.folioPart[hidden] {
+  display: none;
+}
+.folioBody > .folioItem {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #eee9e7;
+}
+.folioSource {
+  margin-top: 9px;
+}
+.folio aside {
+  padding: 16px 18px;
+  border-radius: 14px;
+  margin-top: 18px;
+  background: #f4f4ed;
+  color: #484936;
+}
+.folio aside p {
+  margin: 2px 0;
+}
+.folioRow {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 3fr;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee9e7;
+  font-size: 15px;
+}
+.folioRow span {
+  color: #625c66;
+}
+.folioRow b {
+  color: #a33d61;
+}
+#folioTabs {
+  margin: 20px 0 14px;
+}
+#folioTabs,
+#folioTabs .segments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+#folioTabs .segments,
+#folioTabs > div {
+  width: 100%;
+  background: transparent;
+  padding: 0;
+}
+#folioTabs button {
+  border: 1px solid #e8e1e5;
+  background: #fff;
+  color: #57505e;
+  font-weight: 600;
+  line-height: 1.5;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  flex: auto;
+  padding: 9px 12px;
+  border-radius: 14px;
+}
+#folioTabs button:hover {
+  background: #fceaf0;
+}
+#folioTabs button:is([data-state="active"], [aria-pressed="true"]) {
+  background: #992f58;
+  border-color: #992f58;
+  color: #fff;
+}
+@media (max-width: 680px) {
+  .folio {
+    padding: 10px 0 25px;
+  }
+  body > .folio {
+    padding: 16px 13px;
+  }
+  .folioTop {
+    gap: 5px;
+  }
+  .folioTop p {
+    font-size: 12px;
+  }
+  .folioLead,
+  .folioData,
+  .folioBody,
+  .folioPart > .folioItem {
+    padding: 18px;
+  }
+  .folio h2 {
+    font-size: 21px;
+  }
+  #folioTabs button {
+    padding: 8px 9px;
+  }
+  .folioRow {
+    grid-template-columns: 1fr 1.6fr;
+    gap: 3px;
+  }
+  .folioRow span {
+    grid-column: 1/-1;
+  }
+}
+@page {
+  size: A4;
+  margin: 16mm 17mm;
+}
+@media print {
+  body {
+    background: white !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  #folioTabs,
+  .folio button,
+  .folio .actions {
+    display: none !important;
+  }
+  .folio {
+    max-width: none;
+    padding: 0;
+    font-size: 10.5pt;
+  }
+  .folioTop {
+    margin: 0 0 6mm;
+  }
+  .folioTop h1 {
+    font-size: 17pt;
+  }
+  .folio small,
+  .folioTop p,
+  .folioNumber {
+    font-size: 9pt;
+  }
+  .folioPart[hidden] {
+    display: block !important;
+  }
+  .folioPart + .folioPart {
+    break-before: page;
+    margin: 0;
+  }
+  .folioLead {
+    padding: 5mm;
+  }
+  .folio h2,
+  .folioLead h2 {
+    font-size: 15pt;
+  }
+  .folio h3 {
+    font-size: 12pt;
+  }
+  .folio p,
+  .folioRow {
+    font-size: 10.5pt;
+    line-height: 1.65;
+  }
+  .folioBody,
+  .folioPart > .folioItem,
+  .folioData {
+    border: none;
+    padding: 0;
+  }
+  .folioItem,
+  .folioData,
+  .folioLead,
+  .folio aside {
+    break-inside: avoid;
+  }
+  .folioBody > .folioItem {
+    margin-top: 3mm;
+    padding-top: 3mm;
+  }
+  .folioRow {
+    padding: 1.6mm 0;
+  }
+  .folioData {
+    margin-bottom: 7mm;
+  }
+  .folioSource {
+    margin-top: 1.3mm;
+  }
+  .folio aside {
+    padding: 3mm;
+    margin-top: 4mm;
+  }
+}
+/* Chapter navigation stays within the report, including the file edition. */
+.folioTop > div:first-child,
+.folioLead > small:first-of-type,
+.folio aside b,
+.folioIndex strong {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.folioTop > div:first-child {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.folioTop > div:first-child small {
+  background: #f8eef3;
+  border-radius: 8px;
+  padding: 2px 9px;
+  letter-spacing: 0.01em;
+}
+.folioMeta {
+  text-align: right;
+}
+.folioMeta span {
+  font-size: 13px;
+  color: #514756;
+  display: inline-block;
+  font-weight: 550;
+}
+.folioMeta span + span:before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  background: #c68da4;
+  display: inline-block;
+  margin: 3px 10px;
+  border-radius: 50%;
+}
+.folioEvidence {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.folioEvidence span {
+  border-radius: 6px;
+  color: #8d3d57;
+  border: 1px solid #e89db04a;
+  font-size: 12px;
+  padding: 1px 8px;
+  background: #ffffff85;
+}
+.folioAnchor {
+  scroll-margin: 100px;
+}
+.folioLead small:first-of-type {
+  color: #bb325e;
+  font-size: 14px;
+  font-weight: 650;
+}
+.folio aside b {
+  color: #456453;
+}
+.folio aside {
+  background: #f0f6f2;
+}
+.folioBody .folioAnchor {
+  border-top: 1px solid #f0eaef;
+  padding: 19px 0;
+}
+.folioBody h2 + .folioAnchor {
+  border-top: none;
+}
+.folioBody .folioAnchor:last-of-type {
+  padding-bottom: 0;
+}
+.folioArt {
+  display: none;
+}
+@media screen {
+  .folio {
+    max-width: 1200px;
+    padding: 10px 0 24px;
+    color: #2a2130;
+  }
+  body > .folio {
+    width: min(1200px, 91%);
+    padding-top: 36px;
+  }
+  .folioTop h1 {
+    line-height: 1.32;
+    font-size: 30px;
+    letter-spacing: -0.03em;
+  }
+  .folioNumber {
+    display: none;
+  }
+  #folioTabs {
+    position: sticky;
+    top: 0;
+    background: #fdfbfded;
+    backdrop-filter: blur(16px);
+    z-index: 4;
+    margin: 10px 0 20px;
+    border-bottom: 1px solid #eadfe6;
+  }
+  #folioTabs,
+  #folioTabs .segments {
+    gap: 0;
+    justify-content: flex-start;
+    box-shadow: none;
+  }
+  #folioTabs button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 1 auto;
+    background: none;
+    border: none;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+    margin: 0 24px -1px 0;
+    padding: 12px 7px;
+    font-size: 16px;
+    color: #64586b;
+    font-weight: 540;
+    box-shadow: none;
+  }
+  #folioTabs button:is([data-state="active"], [aria-pressed="true"]) {
+    font-weight: 700;
+    background: transparent;
+    color: #cc235f;
+    border-color: #d82d69;
+    box-shadow: none;
+  }
+  #folioTabs button:hover {
+    background: #fff2f8;
+    color: #cb215c;
+  }
+  .folioLead {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding: 32px 38px;
+    border: 1px solid #f7dbe3;
+    background: linear-gradient(108deg, #fff5f6 15%, #ffe4ef 83%, #ffe7da);
+    margin-bottom: 22px;
+  }
+  .folioLead h2 {
+    font-size: clamp(25px, 2.2vw, 33px);
+    line-height: 1.38;
+    margin: 10px 0;
+    text-wrap: balance;
+  }
+  .folioLead p {
+    max-width: 820px;
+    color: #513d47;
+    font-size: 16px;
+    line-height: 1.84;
+  }
+  .folioLead .folioSource {
+    color: #95425c;
+    font-size: 13px;
+  }
+  .folioLead:before,
+  .folioLead:after {
+    content: "";
+    width: 48%;
+    height: 80%;
+    position: absolute;
+    right: -5%;
+    top: 10%;
+    border: 1px solid #fffb;
+    border-radius: 100%;
+    transform: rotate(-25deg);
+    z-index: -2;
+  }
+  .folioLead:after {
+    transform: rotate(21deg);
+    border-color: #fff9;
+  }
+  .withArt .folioCover {
+    padding-right: 38%;
+    background:
+      radial-gradient(ellipse 32% 85% at 92% 71%, #ffbdcf99, transparent),
+      linear-gradient(112deg, #fff6f6, #ffe5ee 70%, #ffe6de);
+  }
+  .withArt .folioCover .folioArt {
+    display: block;
+    position: absolute;
+    z-index: -1;
+    right: 2%;
+    width: 34%;
+    height: 92%;
+    top: 4%;
+    object-fit: contain;
+    filter: drop-shadow(0 13px 13px #cc697b26);
+  }
+  .folioSpread {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 29%);
+    align-items: start;
+    gap: 22px;
+  }
+  .folioSpread.narrow {
+    display: block;
+  }
+  .folioIndex {
+    padding: 22px 24px;
+    background: #fff;
+    border: 1px solid #ede6ec;
+    border-radius: 21px;
+    position: sticky;
+    top: 78px;
+    max-height: calc(100vh - 105px);
+    overflow: auto;
+  }
+  .folioIndex strong {
+    font-size: 17px;
+    margin-bottom: 8px;
+  }
+  .folioIndex svg {
+    color: #d32965;
+  }
+  .folioIndex a {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 9px 0;
+    font-size: 14px;
+    color: #574d60;
+    text-decoration: none;
+    line-height: 1.55;
+  }
+  .folioIndex a:hover {
+    color: #ca285e;
+  }
+  .folioIndex a span {
+    font:
+      italic 17px Georgia,
+      serif;
+    color: #b44970;
+  }
+  .folioBody,
+  .folioData {
+    box-shadow: 0 4px 16px #602b4904;
+  }
+  .folioBody h2,
+  .folioData h3 {
+    font-size: 22px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .folioBody h2:before,
+  .folioData h3:before {
+    content: "";
+    flex: none;
+    width: 5px;
+    height: 20px;
+    border-radius: 4px;
+    background: #e84d82;
+  }
+  .folioBody h3 {
+    font-size: 18px;
+  }
+  .folioBody p {
+    color: #504757;
+  }
+  .folioBody .folioSource {
+    color: #775869;
+    display: inline-flex;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #faf5f8;
+  }
+  .folioAnchor:target .folioItem h3,
+  .folioAnchor:target .folioData h3 {
+    color: #c91e56;
+  }
+  .folioRow {
+    grid-template-columns: 1fr 1.5fr 3fr;
+  }
+  .folioData > p {
+    margin-bottom: 12px;
+  }
+}
+@media screen and (max-width: 1050px) {
+  #folioTabs button {
+    margin-right: 8px;
+    font-size: 15px;
+  }
+  .folioSpread {
+    grid-template-columns: minmax(0, 1fr) 255px;
+    gap: 14px;
+  }
+  .folioIndex {
+    padding: 18px;
+  }
+  .folioTop {
+    gap: 5px;
+  }
+  .folioMeta {
+    text-align: left;
+  }
+}
+@media screen and (max-width: 820px) {
+  .folioSpread {
+    display: block;
+  }
+  .folioIndex {
+    display: none;
+  }
+  #folioTabs button {
+    padding: 9px 4px;
+    flex: auto;
+    margin-right: 0;
+    font-size: 14px;
+  }
+  .folioLead {
+    padding: 22px;
+  }
+  .folioMeta {
+    width: 100%;
+  }
+  .folioMeta span {
+    font-size: 12px;
+  }
+  .folioMeta small {
+    font-size: 12px;
+  }
+  .folioMeta span + span:before {
+    margin: 3px 6px;
+  }
+  .folio h1 {
+    font-size: 25px;
+  }
+}
+@media screen and (max-width: 680px) {
+  .folioTop {
+    gap: 3px;
+  }
+  .folioLead,
+  .withArt .folioCover {
+    padding: 20px;
+  }
+  .withArt .folioCover h2 {
+    padding-right: 26%;
+  }
+  .withArt .folioCover .folioArt {
+    right: -4%;
+    width: 34%;
+    height: 110px;
+    top: 4px;
+  }
+  .folioLead h2 {
+    font-size: 21px;
+    line-height: 1.45;
+  }
+  .folioLead p,
+  .folioBody p {
+    font-size: 15px;
+    line-height: 1.84;
+  }
+  .folioEvidence span {
+    font-size: 11px;
+  }
+  .folioBody h2 {
+    font-size: 19px;
+  }
+  .folioBody h3 {
+    font-size: 17px;
+  }
+  #folioTabs {
+    margin: 9px 0 14px;
+    padding: 3px 0 6px;
+  }
+  #folioTabs,
+  #folioTabs .segments {
+    gap: 2px;
+  }
+  #folioTabs button {
+    font-size: 14px;
+    flex: 1 0 15%;
+    padding: 6px 1px;
+    border: 0;
+    border-radius: 9px;
+    margin: 0;
+  }
+  #folioTabs button:nth-last-child(-n + 3) {
+    flex-basis: 30%;
+    font-size: 13px;
+  }
+  #folioTabs button:is([data-state="active"], [aria-pressed="true"]) {
+    color: #b51a52;
+    background: #fce5ef;
+  }
+  .folioRow {
+    grid-template-columns: 1fr 1.6fr;
+  }
+  .folioRow span {
+    grid-column: 1/-1;
+  }
+  .folioArt + small {
+    font-size: 12px !important;
+  }
+  .folioIndex {
+    display: none;
+  }
+  #result:has(.folio) .tools {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #result:has(.folio) .tools .actions {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #result:has(.folio) .tools [data-do="save"] {
+    display: none;
+  }
+  #result:has(.folio) .submitrow,
+  #result:has(.folio) .submitrow .actions {
+    flex-wrap: wrap;
+  }
+}
+@media print {
+  .folioIndex,
+  .folioArt {
+    display: none !important;
+  }
+  .folioLead > small:first-of-type {
+    font-size: 10pt;
+  }
+  .folioBody .folioAnchor {
+    padding: 3mm 0;
+    break-inside: avoid;
+  }
+  .folioMeta span {
+    font-size: 9pt;
+  }
+  .folioEvidence span {
+    font-size: 9pt;
+  }
+  .folioPart .folioBody h2 {
+    break-after: avoid;
+  }
+  .folioItem h3 {
+    font-size: 12.5pt;
+  }
+  .folio p {
+    font-size: 11pt;
+    line-height: 1.72;
+  }
+  .folioMeta {
+    max-width: 56%;
+  }
+  .folioTop > div:first-child small {
+    display: none;
+  }
+}
+.folioCover h2 span {
+  display: block;
+  color: #ac2755;
+}
+.folioTop .folioMeta small {
+  color: #756e7b;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+@media screen and (max-width: 680px) {
+  #result:has(.folio) .tools [data-do="bookDownload"] {
+    display: none;
+  }
+  #result:has(.folio) .tools .actions .link svg {
+    display: none;
+  }
+  #result:has(.folio) .tools .link,
+  #result:has(.folio) .tools .crumb,
+  #result:has(.folio) .tools .btn {
+    font-size: 12px;
+    padding: 5px 3px;
+  }
+  #result:has(.folio) .tools .btn {
+    padding-inline: 8px;
+  }
+  #result:has(.folio) .tools .actions {
+    gap: 8px;
+  }
+  .withArt .folioCover h2 {
+    font-size: clamp(18px, 5vw, 21px);
+    padding-right: 24%;
+    text-wrap: pretty;
+  }
+  .withArt .folioCover h2 span {
+    margin-right: -24%;
+  }
+  .withArt .folioCover .folioArt {
+    height: 80px;
+    right: -2%;
+    top: 2px;
+  }
+}
+@media print {
+  .folioLead h2 span {
+    display: inline;
+  }
+  .folioCover h2 {
+    font-size: 16.5pt;
+  }
+  .folioBody .folioAnchor {
+    padding: 2.4mm 0;
+  }
+}
+@media print {
+  .folioBody:has(.folioAnchor:nth-of-type(9)) .folioAnchor {
+    padding: 1.8mm 0;
+  }
+  .folioBody:has(.folioAnchor:nth-of-type(9)) p {
+    font-size: 10.5pt;
+    line-height: 1.58;
+  }
+  .folioBody .folioAnchor:last-of-type {
+    break-after: avoid;
+  }
+}
+
+#review {
+  margin: 48px auto 18px;
+  border: 1px solid #ebdce3;
+  border-radius: 24px;
+  background: #fff;
+  padding: clamp(18px, 4vw, 38px);
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  max-width: 760px;
+}
+#review > * {
+  min-width: 0;
+}
+#review h2 {
+  margin: 0 0 8px;
+  font-size: clamp(20px, 3vw, 26px);
+}
+#review small {
+  font-size: 13px;
+  color: #806571;
+  line-height: 1.7;
+}
+#review summary {
+  font-size: 14px;
+  color: #885a71;
+  cursor: pointer;
+}
+#review select,
+#review textarea {
+  font: inherit;
+  line-height: 1.6;
+  width: 100%;
+  border: 1px solid #e6dbe0;
+  border-radius: 12px;
+  padding: 12px;
+  color: #483540;
+  background: #fffbfd;
+}
+.reviewVotes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 5px 0;
+}
+.reviewVotes label {
+  position: relative;
+  cursor: pointer;
+}
+.reviewVotes input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.reviewVotes span {
+  display: block;
+  padding: 12px 2px;
+  border: 1px solid #e6dbe0;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 15px;
+}
+.reviewVotes input:checked + span {
+  background: #fcebf1;
+  color: #8b395c;
+  border-color: #c36d92;
+  font-weight: 600;
+}
+.reviewVotes input:focus-visible + span {
+  outline: 2px solid #8b395c;
+}
+#review .actions {
+  flex-wrap: wrap;
+}
+#review [hidden] {
+  display: none;
+}
+@media print {
+  #review {
+    display: none;
+  }
+}
+
+.atlas {
+  --tone: #a3305c;
+  --wash: #fbeef2;
+  scroll-margin-top: 95px;
+}
+.atlas.bazi {
+  --tone: #925724;
+  --wash: #fff3e0;
+}
+.atlas.zi {
+  --tone: #5a508f;
+  --wash: #eeecfc;
+}
+.atlasIntro,
+.atlasGroup,
+.atlas.birth {
+  border: 1px solid #eee3e8;
+  border-radius: 26px;
+  background: white;
+  padding: clamp(18px, 3vw, 40px);
+}
+.atlasIntro {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 4%;
+  background: linear-gradient(120deg, #fff 5%, var(--wash));
+  padding-block: 22px;
+}
+.atlasIntro.noMap {
+  display: block;
+}
+.atlasIntro > div > b,
+.atlasEntry b,
+.atlasJump strong {
+  color: var(--tone);
+  font-weight: 660;
+}
+.atlasIntro > div > small {
+  margin: 10px 0 6px;
+  color: #796571;
+  font-size: 16px;
+}
+.atlasIntro h2 {
+  font-size: clamp(23px, 2.25vw, 32px);
+  letter-spacing: -0.04em;
+  line-height: 1.45;
+}
+.atlasIntro p {
+  margin-top: 14px;
+  font-size: 17px;
+}
+.atlasIntro figure {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+}
+.atlasWheel {
+  display: block;
+  max-width: 100%;
+  font-weight: 630;
+}
+.atlasWheel a:hover text {
+  fill: #d94071;
+  font-weight: bold;
+}
+.atlas figcaption {
+  font-size: 12px;
+  color: #776872;
+}
+.atlas nav {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+.atlas a {
+  color: inherit;
+  text-decoration: none;
+}
+.atlas nav a,
+.atlasPoints a,
+.atlasJump button,
+.ziPlan a,
+.pillarPlan a {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #ebe2e7;
+  color: var(--tone);
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.atlas a:not(svg a):hover,
+.atlasJump button:hover {
+  border-color: var(--tone);
+  background: var(--wash);
+}
+.atlasPoints,
+.atlasJump {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+.atlasPoints a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.atlasPoints span,
+.atlasJump span {
+  color: #615967;
+  font-size: 13px;
+}
+.atlasGroup {
+  margin-top: 24px;
+  padding-block: 28px 4px;
+}
+.atlasGroup h2,
+.atlas.birth h2 {
+  border-left: 4px solid var(--tone);
+  padding-left: 14px;
+  margin-bottom: 10px;
+  line-height: 1.25;
+}
+.atlasEntry {
+  display: grid;
+  grid-template-columns: minmax(180px, 24%) 1fr;
+  gap: 4%;
+  padding: 26px 0;
+  scroll-margin-top: 86px;
+}
+.atlasEntry + .atlasEntry {
+  border-top: 1px solid #f1e9ec;
+}
+.atlasEntry:target {
+  background: linear-gradient(100deg, var(--wash), transparent);
+  border-radius: 14px;
+  padding-inline: 14px;
+}
+.atlasEntry h3 {
+  font-size: 21px;
+}
+.atlasEntry small {
+  margin-top: 6px;
+}
+.atlasEntry p {
+  font-size: 17px;
+  line-height: 1.9;
+}
+.atlasNote {
+  margin: 14px 0;
+}
+.atlasJump {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.atlasJump button {
+  display: grid;
+  align-content: start;
+  gap: 7px;
+  text-align: left;
+  padding: 18px;
+  background: #fef9fa;
+}
+.atlasJump b {
+  font-size: 16px;
+  color: #393244;
+}
+.atlas.birth {
+  margin-bottom: 22px;
+}
+.ziPlan,
+.pillarPlan {
+  display: grid;
+  gap: 5px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 8px auto;
+}
+.ziPlan strong {
+  grid-area: 2/2/4/4;
+  align-self: center;
+  font-size: 24px;
+  color: var(--tone);
+}
+.ziPlan a,
+.pillarPlan a {
+  display: grid;
+  place-items: center;
+  padding: 9px 0;
+  gap: 3px;
+}
+.ziPlan a.ziHot,
+.pillarPlan a:nth-child(3) {
+  border-color: var(--tone);
+  background: #fffbf0;
+}
+.ziPlan span,
+.pillarPlan span {
+  font-size: 13px;
+  color: #463f4c;
+}
+.pillarPlan a b {
+  font:
+    600 34px/1.45 "Songti SC",
+    serif;
+}
+.pillarPlan i {
+  font: 12px sans-serif;
+  margin-left: 3px;
+}
+.pillarPlan > small,
+.atlasCount {
+  grid-column: 1/-1;
+}
+.atlasCount {
+  display: flex;
+  justify-content: space-around;
+  margin: 10px 0;
+}
+@media screen and (min-width: 681px) {
+  #folioTabs button {
+    margin-right: clamp(5px, 1.32vw, 23px);
+    padding-inline: 4px;
+    white-space: nowrap;
+  }
+}
+@media screen and (max-width: 1050px) {
+  .atlasPoints {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .atlasIntro {
+    grid-template-columns: 1fr 1fr;
+  }
+  .atlasIntro p,
+  .atlasEntry p {
+    font-size: 16px;
+  }
+  .atlasEntry {
+    scroll-margin-top: 125px;
+  }
+}
+@media screen and (max-width: 820px) {
+  .atlasIntro {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .atlasEntry {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .atlasJump {
+    grid-template-columns: 1fr;
+  }
+  .atlasPoints {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .atlasPoints a {
+    display: grid;
+    gap: 2px;
+  }
+  .atlas nav a {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .ziPlan span {
+    font-size: 11px;
+  }
+  .ziPlan b {
+    font-size: 12px;
+  }
+}
+@media screen and (max-width: 680px) {
+  #folioTabs .segments,
+  #folioTabs:not(:has(.segments)) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+  }
+  #folioTabs button {
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  #folioTabs button:nth-last-child(-n + 3) {
+    font-size: 12px;
+  }
+  .atlasEntry h3 {
+    font-size: 18px;
+  }
+  .atlasEntry,
+  .atlas {
+    scroll-margin-top: 134px;
+  }
+  .atlasPoints span {
+    font-size: 11px;
+  }
+  .atlasIntro h2 {
+    font-size: 22px;
+  }
+}
+@media print {
+  .atlasIntro,
+  .atlasEntry,
+  .atlasPoints,
+  .atlasNote {
+    break-inside: avoid;
+  }
+  .atlas nav,
+  .atlasJump {
+    display: none;
+  }
+  .atlasGroup,
+  .atlas.birth {
+    border: none;
+    padding: 0;
+    margin: 5mm 0;
+  }
+  .atlasIntro {
+    padding: 4mm;
+    gap: 3%;
+    grid-template-columns: 1fr 1fr;
+  }
+  .atlasIntro h2 {
+    font-size: 14pt;
+  }
+  .atlasIntro p,
+  .atlasEntry p {
+    font-size: 10pt;
+    line-height: 1.65;
+  }
+  .atlasEntry {
+    padding: 3mm 0;
+    grid-template-columns: 25% 1fr;
+    gap: 4%;
+  }
+  .atlasEntry h3 {
+    font-size: 12pt;
+  }
+  .atlasEntry small {
+    font-size: 8pt;
+  }
+  .atlasEntry b,
+  .atlasIntro > div > small {
+    font-size: 10pt;
+  }
+  .atlasPoints {
+    gap: 3px;
+    margin: 3mm 0;
+  }
+  .atlasPoints a {
+    padding: 4px;
+    font-size: 8pt;
+    gap: 2px;
+    display: grid;
+  }
+  .atlasPoints span,
+  .atlas figcaption {
+    font-size: 7pt;
+  }
+  .atlasGroup h2,
+  .atlas.birth h2 {
+    break-after: avoid;
+    font-size: 13pt;
+    margin-bottom: 2mm;
+  }
+  .ziPlan span {
+    font-size: 10px;
+  }
+  .ziPlan a {
+    font-size: 12px;
+  }
+}
+
+.atlas .scopeNote {
+  margin: 15px 0 0;
+  color: #776671;
+}
+.atlas .scopeNote + .atlasPoints {
+  margin-top: 8px;
+}
+@media print {
+  .atlas .scopeNote {
+    display: none;
+  }
+}
+
+/* Read the comparison as one report, with a persistent life-topic index. */
+.cx {
+  --tone: #ac315f;
+  --wash: #fff4f7;
+}
+.cxIntro,
+.cxRead,
+.cxSteps,
+.cxRecords {
+  padding: clamp(20px, 3vw, 38px);
+  border-radius: 24px;
+  background: white;
+  border: 1px solid #eee3e8;
+}
+.cxIntro {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  align-items: center;
+  gap: 5%;
+  background: linear-gradient(118deg, #fff5f8, #fff9f5);
+}
+.cxIntro h2 {
+  font-size: clamp(23px, 2vw, 30px);
+  line-height: 1.45;
+  letter-spacing: -0.03em;
+  margin: 10px 0;
+}
+.cxIntro small {
+  margin-top: 14px;
+}
+.cxIntro > div > span,
+.cxTitle span,
+.cxRead > small {
+  color: var(--tone);
+  font-weight: 600;
+  font-size: 14px;
+}
+.cxStates {
+  display: grid;
+  background: #ffffffce;
+  border-radius: 18px;
+  padding: 7px 20px;
+  box-shadow: 0 2px 15px #87324b06;
+}
+.cxStates > div {
+  display: grid;
+  grid-template-columns: 6em 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 0;
+  font-size: 14px;
+  color: #766b76;
+}
+.cxStates > div + div {
+  border-top: 1px solid #f1ebee;
+}
+.cxStates b:before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d4cbd3;
+  margin-right: 8px;
+}
+.cxStates .on {
+  color: #43313f;
+}
+.cxStates .on b:before {
+  background: #43907d;
+}
+.cxRecords {
+  margin-top: 16px;
+}
+.cxNav {
+  position: sticky;
+  top: 50px;
+  z-index: 3;
+  display: flex;
+  gap: 5px;
+  margin: 15px 0 0;
+  padding: 7px;
+  background: #fff;
+  border: 1px solid #f0e6ed;
+  box-shadow: 0 6px 14px #89566d08;
+  border-radius: 18px;
+}
+.cxNav a {
+  flex: 1;
+  font-size: 16px;
+  font-weight: 600;
+  color: #635363;
+  text-align: center;
+  background: #fdf9fb;
+  padding: 9px 4px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.cxNav a:hover,
+.cxNav a[aria-current],
+.cxNav a:focus-visible {
+  background: #fce8ef;
+  color: #ac1b50;
+}
+.cxChapter,
+.cxRead,
+.cxMore,
+.atlasDeep,
+.cx .folioAnchor {
+  scroll-margin-top: 130px;
+}
+.cxTitle {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin: 32px 0 17px;
+}
+.cxTitle h2 {
+  font-size: 25px;
+}
+.cxTitle > b {
+  font:
+    italic 32px Georgia,
+    serif;
+  color: var(--tone);
+}
+.cxTitle span {
+  padding-left: 13px;
+  border-left: 1px solid #e0d2dc;
+  font-weight: 500;
+  color: #756675;
+}
+.cxRead h3 {
+  font-size: clamp(21px, 1.8vw, 26px);
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+}
+.cxRead > p {
+  font-size: 17px;
+  max-width: 64em;
+  margin-top: 10px;
+}
+.cxRead > small {
+  margin-bottom: 8px;
+}
+.cxSources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+}
+.cxSource {
+  border-radius: 16px;
+  padding: 17px 18px;
+  background: #fcf1f4;
+  --accent: #ad315b;
+}
+.cxSource:nth-child(2) {
+  background: #fff7e9;
+  --accent: #85521e;
+}
+.cxSource:nth-child(3) {
+  background: #f3f1fc;
+  --accent: #59478b;
+}
+.cxSource:nth-child(n + 4) {
+  background: #eff7f4;
+  --accent: #286653;
+}
+.cxSource button,
+.cxSource > div {
+  font: inherit;
+  font-size: 14px;
+  color: var(--accent);
+  text-align: left;
+  background: none;
+  box-shadow: none;
+  display: block;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  white-space: normal;
+  line-height: 1.6;
+}
+.cxSource button:hover strong {
+  text-decoration: underline;
+}
+.cxSource b {
+  color: var(--accent);
+  display: block;
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+.cxSource strong {
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 500;
+}
+.cxSource p,
+.cxPair p {
+  font-size: 15px;
+  line-height: 1.85;
+}
+.cxPair {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 4%;
+  margin-top: 20px;
+  border-top: 1px solid #f1e6ed;
+  padding-top: 18px;
+}
+.cxPair h4 {
+  font-size: 17px;
+  color: #332936;
+  margin: 0;
+  line-height: 1.55;
+}
+.cxPair > div + div h4 {
+  color: var(--tone);
+}
+.cxRead + .cxMore,
+.cxSteps {
+  margin-top: 16px;
+}
+.cxSteps article {
+  display: grid;
+  grid-template-columns: 5em 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 14px 0;
+}
+.cxSteps p {
+  margin: 0;
+}
+.cxSteps b {
+  color: var(--tone);
+}
+.cxSteps article + article {
+  border-top: 1px solid #efe8ed;
+}
+.atlasDeep .cxRead {
+  padding: 25px 0;
+  border: 0;
+  border-radius: 0;
+}
+.atlasDeep .cxRead + .cxRead {
+  border-top: 1px solid #e5dce2;
+}
+.atlasDeep .cxPair {
+  border: 0;
+  background: var(--wash);
+  border-radius: 15px;
+  padding: 20px;
+}
+.atlas nav a[href^="#deep-"] {
+  background: var(--tone);
+  border-color: var(--tone);
+  color: #fff;
+}
+.atlas nav a[href^="#deep-"]:hover {
+  color: var(--tone);
+}
+@media screen {
+  .cxSource .cxPrint {
+    display: none;
+  }
+  .cx .folioIndex {
+    top: 132px;
+    max-height: calc(100vh - 156px);
+  }
+  .cx .folioLead:not(.folioCover) {
+    padding: 24px 34px;
+    background: #fff;
+  }
+  .cx .folioLead:not(.folioCover) h2 {
+    font-size: 22px;
+  }
+  .cx .folioLead p {
+    font-size: 16px;
+  }
+  #folioTabs button[data-state="active"] {
+    color: #bb2257;
+  }
+}
+@media screen and (max-width: 850px) {
+  .cxIntro,
+  .cxPair {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .cxStates > div {
+    padding: 6px 0;
+  }
+  .cxNav a {
+    font-size: 14px;
+  }
+}
+@media screen and (max-width: 680px) {
+  #folioTabs .segments,
+  #folioTabs:not(:has(.segments)) {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  #folioTabs button,
+  #folioTabs button:nth-last-child(-n + 3) {
+    flex: 1 1 29%;
+    font-size: 14px;
+  }
+  .cxNav {
+    top: 75px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 4px;
+    gap: 3px;
+  }
+  .cxNav a {
+    padding: 5px 0;
+  }
+  .cxChapter,
+  .cxMore,
+  .cxRead,
+  .cx .folioAnchor {
+    scroll-margin-top: 166px;
+  }
+  .cxIntro p,
+  .cxRead > p {
+    font-size: 16px;
+  }
+  .cxTitle {
+    margin: 23px 0 10px;
+    gap: 9px;
+  }
+  .cxTitle span {
+    font-size: 13px;
+  }
+  .cxStates {
+    padding: 5px 10px;
+  }
+  .cxSteps article {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .cx .folioLead:not(.folioCover) {
+    padding: 18px;
+  }
+  .cxSources {
+    grid-template-columns: 1fr;
+  }
+  .atlas .atlasDeep .cxRead {
+    padding-block: 20px;
+  }
+}
+@media print {
+  .cxNav {
+    display: none;
+  }
+  .cxIntro,
+  .cxRead,
+  .cxSteps,
+  .cxRecords {
+    border: none;
+    padding: 3mm;
+    break-inside: avoid;
+  }
+  .cxIntro {
+    gap: 3%;
+    grid-template-columns: 1.4fr 1fr;
+  }
+  .cxStates {
+    padding: 2mm;
+  }
+  .cxStates > div {
+    font-size: 8pt;
+    padding: 1mm 0;
+    grid-template-columns: 5.5em 1fr;
+  }
+  .cxTitle {
+    break-after: avoid;
+    margin: 4mm 0 1mm;
+  }
+  .cxIntro h2,
+  .cxTitle h2,
+  .cxRead h3 {
+    font-size: 14pt;
+    margin: 0;
+  }
+  .cxTitle > b {
+    font-size: 15pt;
+  }
+  .cxTitle span,
+  .cxRead > small,
+  .cxIntro > div > span {
+    font-size: 9pt;
+  }
+  .cxIntro p,
+  .cxRead > p,
+  .cxPair p,
+  .cxSource p,
+  .cxSteps p {
+    font-size: 10pt;
+    line-height: 1.65;
+    margin-top: 1.5mm;
+  }
+  .cxSources {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2mm;
+    margin-top: 2mm;
+  }
+  .cxSource {
+    padding: 2.5mm;
+    border-radius: 3mm;
+  }
+  .cxSource .cxPrint {
+    display: block;
+  }
+  .cxSource b,
+  .cxSource strong,
+  .cxSource p {
+    font-size: 9pt;
+  }
+  .cxPair,
+  .atlasDeep .cxPair {
+    padding: 2mm 0;
+    gap: 3%;
+    margin-top: 2mm;
+  }
+  .cxPair h4,
+  .cxSteps b {
+    font-size: 10pt;
+  }
+  .cxChapter + .cxChapter {
+    break-before: page;
+  }
+  .cx .folioBody .folioAnchor,
+  .cx .cxFollow article {
+    padding: 1.6mm 0;
+  }
+  .cx .folioBody p,
+  .cx .cxFollow p,
+  .cx .folioLead p {
+    font-size: 10.2pt;
+    line-height: 1.55;
+    margin-top: 1.1mm;
+  }
+  .cx .folioItem h3 {
+    font-size: 11.4pt;
+  }
+  .cx .folioSource {
+    font-size: 8pt;
+    margin-top: 0.8mm;
+  }
+  .cx .folioBody h2,
+  .cx .folioLead h2 {
+    font-size: 13pt;
+    margin: 1.4mm 0;
+  }
+  .cx .folioLead {
+    margin: 0;
+  }
+  .cx .folioBody aside {
+    display: none;
+  }
+  .cxMore
+    .folioBody:has(.folioAnchor:nth-of-type(6)):not(
+      :has(.folioAnchor:nth-of-type(9))
+    ) {
+    break-before: page;
+  }
+  .cxMore .folioBody:has(.folioAnchor:nth-of-type(9)) .folioAnchor {
+    padding: 1mm 0;
+  }
+  .cxMore .folioBody:has(.folioAnchor:nth-of-type(9)) p {
+    font-size: 9.8pt;
+    line-height: 1.44;
+    margin-top: 0.4mm;
+  }
+  .cxMore .folioBody:has(.folioAnchor:nth-of-type(9)) .folioSource {
+    margin: 0;
+    line-height: 1.35;
+  }
+  .atlasDeep:has(.cxRead:nth-of-type(4)) .cxRead:nth-of-type(3) {
+    break-before: page;
+  }
+  .cx .folioSpread {
+    margin-top: 1.4mm;
+  }
+  .cx .folioItem {
+    margin: 0;
+  }
+  .cxSteps,
+  .cxRead + .cxMore {
+    margin-top: 1mm;
+  }
+  .atlasDeep .cxRead p {
+    line-height: 1.52;
+    font-size: 9.8pt;
+  }
+  .atlas .atlasDeep .cxRead {
+    padding: 2.2mm 0;
+  }
+  .cx .cxSteps article p {
+    margin: 0;
+  }
+  .atlasDeep .cxRead {
+    padding: 4mm 0;
+  }
+
+  .cxSteps article {
+    padding: 1mm 0;
+  }
+  .cxMore .folioLead {
+    padding: 3mm;
+    margin-bottom: 3mm;
+  }
+}
+
+@media screen {
+  .cxFollow {
+    background: white;
+    border: 1px solid #f0e6ed;
+    border-radius: 22px;
+    margin-top: 16px;
+    padding: clamp(18px, 3vw, 38px);
+  }
+  .cxFollow article + article {
+    border-top: 1px solid #efe8ed;
+    padding-top: 18px;
+    margin-top: 18px;
+  }
+  .cxIntro h2 {
+    text-wrap: balance;
+  }
+  #folioTabs button:nth-last-child(2) {
+    color: #b62257;
+  }
+  .cxFollow article {
+    scroll-margin-top: 168px;
+  }
+}
+
+.cxQuick {
+  display: none;
+}
+@media screen {
+  .folio:not(.showAll):has(.folioPart:last-child[hidden]) .cxQuick {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(100deg, #fff1f4, #fffaf5);
+    border: 1px solid #f5e4e8;
+    padding: 7px 15px;
+    border-radius: 16px;
+    margin: 13px 0 18px;
+  }
+  .cxQuick button {
+    cursor: pointer;
+    font: inherit;
+    border: none;
+    color: #5b4953;
+    background: transparent;
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 550;
+    flex: 1;
+    box-shadow: none;
+    border-radius: 10px;
+    padding: 6px 0;
+  }
+  .cxQuick button:first-child {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px 6px 8px;
+    color: #ab2452;
+    font-weight: 650;
+  }
+  .cxQuick button:hover,
+  .cxQuick button:focus-visible {
+    background: #fff;
+    color: #ad2451;
+  }
+}
+@media screen and (max-width: 760px) {
+  .folio:not(.showAll):has(.folioPart:last-child[hidden]) .cxQuick {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 5px;
+    gap: 0;
+  }
+  .cxQuick button {
+    font-size: 14px;
+  }
+  .cxQuick button:first-child {
+    display: none;
+  }
+}
+
+@media screen {
+  .cxSource {
+    display: flex;
+    flex-direction: column;
+  }
+  .cxSource p {
+    margin: 0 0 10px;
+    color: #352c36;
+    font-size: 16px;
+  }
+  .cxSource button,
+  .cxSource > div {
+    margin-top: auto;
+    align-self: start;
+  }
+  .cxSource button {
+    cursor: pointer;
+  }
+  .atlasDeep .cxRead > small {
+    font-size: 13px;
+    color: #706676;
+    font-weight: 450;
+    margin: 14px 0 0;
+  }
+  .cxMore + .cxRead {
+    margin-top: 14px;
+  }
+  .cxRead h3 {
+    text-wrap: pretty;
+  }
+}
+@media print {
+  .cxSource strong {
+    font-size: 8pt;
+  }
+  .atlasDeep .cxRead > small {
+    margin: 1mm 0 0;
+    font-size: 8pt;
+  }
+  .atlasDeep .cxPair {
+    padding: 1mm 0;
+    margin-top: 1mm;
+  }
+}
+
+/* An unknown birth hour has no honest point on a wheel. Display ranges instead. */
+.dailyGrid {
+  padding: 16px 20px;
+  background: #ffffffde;
+  border: 1px solid #fff;
+  border-radius: 20px;
+  box-shadow: 0 6px 22px #5a183307;
+  text-align: left;
+}
+.dailyGrid > strong {
+  display: block;
+  font-size: 15px;
+  color: var(--tone);
+  margin-bottom: 6px;
+}
+.dailyGrid > a {
+  display: grid;
+  grid-template-columns: 4.6em 4.5em 1fr;
+  gap: 6px;
+  align-items: center;
+  border-top: 1px solid #f2eaf0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.5;
+  text-decoration: none;
+  padding: 9px 0;
+}
+.dailyGrid > a:hover b,
+.dailyGrid > a:focus-visible b {
+  text-decoration: underline;
+}
+.dailyGrid > a b {
+  color: var(--tone);
+}
+.dailyGrid a small {
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.dailyGrid > small {
+  font-size: 12px;
+  margin-top: 6px;
+}
+@media screen and (max-width: 650px) {
+  .dailyGrid {
+    padding: 12px;
+  }
+  .dailyGrid > a {
+    grid-template-columns: 3.7em 3.4em 1fr;
+  }
+  .dailyGrid a small {
+    font-size: 12px;
+  }
+}
+@media print {
+  .dailyGrid {
+    padding: 2mm;
+  }
+  .dailyGrid a,
+  .dailyGrid > strong {
+    font-size: 9pt;
+    padding: 1.3mm 0;
+  }
+  .dailyGrid a small,
+  .dailyGrid > small {
+    font-size: 8pt;
+  }
+  .dateOnly .cxMore .folioBody .folioAnchor {
+    padding: 1mm 0;
+  }
+}

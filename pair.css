@@ -1,0 +1,1071 @@
+.relChooser {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 14px 0 20px;
+}
+.relChooser label {
+  position: relative;
+  padding: 15px 15px 13px;
+  border-radius: 15px;
+  background: #fff;
+  border: 1px solid #ece3e7;
+  cursor: pointer;
+  color: #483443;
+}
+.relChooser label:has(:checked) {
+  background: #fff3f6;
+  border-color: #e45481;
+  color: #b92252;
+}
+.relChooser label:focus-within {
+  outline: 2px solid #dc5484;
+}
+.relChooser input {
+  position: absolute;
+  right: 12px;
+  top: 14px;
+  accent-color: #c62358;
+  width: 16px;
+  height: 16px;
+}
+.relChooser small {
+  display: block;
+  margin-top: 3px;
+  color: #766672;
+}
+.relChooser label:hover {
+  border-color: #ec99b6;
+}
+.duet {
+  margin: 18px auto 42px;
+  max-width: 1020px;
+  padding: 0 16px;
+  font:
+    16px/1.88 -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    sans-serif;
+  color: #382933;
+  overflow-wrap: anywhere;
+}
+.duet h1,
+.duet h2,
+.duet h3,
+.duet p {
+  margin: 0;
+  padding: 0;
+  letter-spacing: normal;
+  line-height: 1.55;
+}
+.duet h1 {
+  font-size: 31px;
+  font-weight: 700;
+  margin: 5px 0 22px;
+}
+.duet h1 i {
+  font: italic 25px Georgia;
+  color: #be597c;
+}
+.duet h2 {
+  font-size: 24px;
+  line-height: 1.45;
+}
+.duet h3 {
+  font-size: 18px;
+}
+.duet p {
+  font-size: 16px;
+  color: #564a53;
+  line-height: 1.88;
+  margin-top: 7px;
+}
+.duet small {
+  color: #b12f5e;
+  font-size: 14px;
+  font-weight: 650;
+}
+.duHead,
+.duet section {
+  padding: 32px 38px;
+  border-radius: 24px;
+  border: 1px solid #f0e4eb;
+  background: #fff;
+}
+.duHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 33%;
+  align-items: center;
+  gap: 22px;
+  background: linear-gradient(122deg, #fff2f5, #fff9f3 60%, #f4eeff);
+}
+.duNote,
+.duRef {
+  color: #776675;
+  font-size: 14px;
+  line-height: 1.75;
+  padding: 16px 4px;
+}
+.duet nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #fffcfeef;
+  backdrop-filter: blur(12px);
+  border: 1px solid #f0e3ed;
+  border-radius: 16px;
+  padding: 7px;
+  margin: 0;
+}
+#result .duet nav {
+  top: var(--headerH, 68px);
+}
+.duet nav a {
+  flex: 1 0 auto;
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  padding: 6px 7px;
+  font-size: 14px;
+  color: #7d425c;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.duet nav a:hover,
+.duet nav a:focus-visible {
+  background: #ffe9f1;
+}
+.duet section {
+  margin-top: 18px;
+  scroll-margin-top: 155px;
+}
+.duet section h2 {
+  margin: 6px 0;
+}
+.duSides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 22px;
+}
+.duSides > div {
+  background: #fff3f5;
+  color: #ae3251;
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+.duSides > div + div {
+  background: #f5f2ff;
+  color: #66529a;
+}
+.duet article {
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid #efe8ec;
+}
+.duRef {
+  padding: 13px 16px;
+  margin-top: 20px;
+  border-radius: 14px;
+  background: #f9f6f2;
+  color: #755b47;
+}
+.duTable {
+  margin: 16px 0;
+  font-size: 14px;
+}
+.duTable > div {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1.1fr 2.7fr;
+  padding: 10px;
+  gap: 8px;
+  border-bottom: 1px solid #f5eaef;
+}
+.duTable > div:first-child {
+  color: #924366;
+  background: #fff4f7;
+  border-radius: 9px;
+}
+@media screen and (max-width: 740px) {
+  .relChooser {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .relChooser label {
+    padding: 10px;
+  }
+  .relChooser small {
+    font-size: 12px;
+  }
+  .duet {
+    padding: 0 10px;
+  }
+  .wrap .duet {
+    padding: 0;
+  }
+  .duHead,
+  .duet section {
+    padding: 20px;
+    border-radius: 18px;
+  }
+  .duHead {
+    display: block;
+  }
+
+  .duet h1 {
+    font-size: 25px;
+    margin-bottom: 12px;
+  }
+  .duet h2 {
+    font-size: 21px;
+  }
+  .duet p {
+    font-size: 15px;
+  }
+  .duSides {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .duSides > div {
+    padding: 14px;
+  }
+  .duet nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+    position: static;
+  }
+  .duet nav a {
+    font-size: 13px;
+    padding: 6px 0;
+  }
+  .duet section {
+    scroll-margin-top: 105px;
+  }
+  .duTable > div {
+    grid-template-columns: 1fr 1fr 1fr;
+    font-size: 13px;
+  }
+  .duTable span:last-child {
+    grid-column: 1/-1;
+    color: #746274;
+  }
+  .duTable > div:first-child span:last-child {
+    display: none;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm;
+  }
+  .duet {
+    margin: 0;
+    padding: 0;
+  }
+  .duet nav {
+    display: none;
+  }
+  .duet section {
+    border: none;
+    margin: 0;
+    padding: 0;
+  }
+  .duHead {
+    padding: 5mm;
+  }
+  .duet h1 {
+    font-size: 19pt;
+    margin: 1mm 0 3mm;
+  }
+  .duet h2 {
+    font-size: 15pt;
+  }
+  .duet h3 {
+    font-size: 12pt;
+  }
+  .duet p {
+    font-size: 10.5pt;
+    line-height: 1.68;
+    margin-top: 1.3mm;
+  }
+  .duet section + section {
+    break-before: page;
+  }
+  .duet article,
+  .duSides,
+  .duRef {
+    break-inside: avoid;
+  }
+  .duet article {
+    padding-top: 3mm;
+    margin-top: 3mm;
+  }
+  .duet .duTable > div {
+    font-size: 9.5pt;
+    padding: 1.7mm;
+    line-height: 1.6;
+  }
+  .duet .duSides {
+    margin-top: 3mm;
+  }
+  .duet .duSides > div,
+  .duRef,
+  .duNote {
+    padding: 3mm;
+    font-size: 10pt;
+  }
+  .duet .duRef {
+    margin-top: 3mm;
+  }
+}
+.duMatrix {
+  margin: 18px auto;
+  text-align: center;
+  font-size: 14px;
+  line-height: 2.6;
+  color: #776676;
+}
+.duMatrix > div {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.duMatrix span {
+  background: #faf7fa;
+  border-radius: 8px;
+}
+.duMatrix [data-cell="拱"],
+.duMatrix [data-cell="六合"] {
+  background: #ebf7f5;
+  color: #1e665e;
+}
+.duMatrix [data-cell="同座"] {
+  background: #ffedf2;
+  color: #a02e5c;
+}
+.duMatrix [data-cell="对冲"],
+.duMatrix [data-cell="刑"] {
+  background: #f2eeff;
+  color: #624599;
+}
+.duMatrix > div:first-child span,
+.duMatrix span:first-child {
+  font-weight: bold;
+  background: none;
+  color: #372a3a;
+}
+@media print {
+  .duMatrix {
+    font-size: 9pt;
+    line-height: 2.1;
+  }
+  .duet .duTable > div {
+    padding: 1.2mm;
+  }
+  .duet article {
+    padding-top: 2.3mm;
+    margin-top: 2.3mm;
+  }
+}
+.duHead {
+  background:
+    radial-gradient(ellipse at 98% 25%, #eee6fc 0, transparent 46%),
+    linear-gradient(125deg, #ffedf1, #fffcf5 60%, #fff0f5);
+}
+.duFigure {
+  text-align: center;
+  font-size: 13px;
+  color: #ab3356;
+  line-height: 1.5;
+}
+.duFigure b + b {
+  color: #6a5297;
+}
+.duOrbit {
+  font:
+    600 12px "PingFang SC",
+    sans-serif;
+  width: 100%;
+  display: block;
+  max-width: 294px;
+  margin: auto;
+}
+.duLens {
+  margin: 18px 0 0;
+  border-radius: 22px;
+  border: 1px solid #ede3ea;
+  background: white;
+  overflow: hidden;
+  color: #392838;
+}
+.duChoices {
+  display: flex;
+  background: #fbf5f8;
+  gap: 6px;
+  padding: 7px;
+}
+.duChoices button,
+.duMatrix button {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  box-shadow: none;
+  min-width: 0;
+  padding: 0;
+}
+.duChoices button {
+  flex: 1;
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 13px;
+}
+.duChoices button[aria-pressed="true"] {
+  color: #ad2150;
+  background: white;
+  box-shadow: 0 2px 8px #73344c17;
+}
+.duStory {
+  padding: 26px 36px;
+}
+.duStory small {
+  display: none;
+}
+.duStory h3 {
+  font-size: 22px;
+  line-height: 1.5;
+  margin: 0;
+}
+.duStory .duSides {
+  margin: 16px 0;
+}
+.duStory .duSides p {
+  font-size: 15px;
+  margin: 4px 0 0;
+  line-height: 1.75;
+}
+.duStory .duTry {
+  color: #71384c;
+  margin: 10px 0;
+  font-weight: 550;
+}
+.duBasis,
+.duKey {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #736570;
+}
+.duKey {
+  margin-top: 16px;
+}
+.duRead {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: #fcf7fa;
+  margin: 0 0 20px;
+}
+.duRead p {
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+.duRead p:first-of-type {
+  color: #a33359;
+}
+.duRead p:nth-of-type(2) {
+  color: #674b93;
+}
+.duMatrix button {
+  background: #faf7fa;
+  border-radius: 8px;
+  font-size: inherit;
+  min-height: 34px;
+}
+.duMatrix button:is(:hover, [aria-pressed="true"]),
+.duChoices button:focus-visible {
+  outline: 2px solid #bd3668;
+  outline-offset: -2px;
+}
+.duIndex {
+  position: static;
+  flex: 1 0 auto;
+  border: none;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+}
+.duIndex summary {
+  display: block;
+  text-align: center;
+  font-size: 14px;
+  padding: 6px;
+  background: #f9edf2;
+  cursor: pointer;
+  color: #933456;
+  font-weight: 600;
+  border-radius: 10px;
+}
+.duIndex summary::-webkit-details-marker {
+  display: none;
+}
+.duIndex summary:after {
+  content: " ﹀";
+  font-size: 10px;
+}
+.duIndex[open] summary:after {
+  content: " ︿";
+}
+.duIndex > div {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 12px;
+  box-shadow: 0 16px 36px #46142a1a;
+  background: #fff;
+  border: 1px solid #f1e3ee;
+  border-radius: 16px;
+  max-height: 55vh;
+  overflow: auto;
+}
+.duIndex > div a {
+  text-align: left;
+}
+@media screen and (max-width: 740px) {
+  .duet nav {
+    position: sticky;
+    gap: 0;
+    padding: 3px;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) 1.08fr;
+  }
+  .duet nav a,
+  .duIndex summary {
+    font-size: 12px;
+    padding: 9px 0;
+    line-height: 1.5;
+  }
+  .duIndex summary:after,
+  .duIndex[open] summary:after {
+    content: none;
+  }
+  .duIndex > div {
+    grid-template-columns: repeat(3, 1fr);
+    padding: 12px;
+  }
+  .duHead {
+    position: relative;
+    min-height: 130px;
+  }
+  .duHead h1 {
+    font-size: 23px;
+    margin: 8px 0 22px;
+  }
+  .duHead h2 {
+    margin-top: 26px;
+  }
+  .duHead .duFigure {
+    position: absolute;
+    right: 10px;
+    top: 6px;
+    width: 90px;
+  }
+  .duFigure > div {
+    display: none;
+  }
+  .duHead .duOrbit {
+    cursor: zoom-in;
+  }
+  .duHead:has(.duOrbit:focus) .duFigure {
+    position: static;
+    width: 100%;
+  }
+  .duHead:has(.duOrbit:focus) .duFigure > div {
+    display: block;
+  }
+  .duStory {
+    padding: 18px;
+  }
+  .duStory h3 {
+    font-size: 19px;
+  }
+  .duLens {
+    border-radius: 18px;
+    margin-top: 12px;
+  }
+  .duChoices {
+    gap: 3px;
+    padding: 5px;
+  }
+  .duChoices button {
+    font-size: 14px;
+  }
+  .duMatrix {
+    font-size: 11px;
+    line-height: 2.8;
+    margin: 10px -6px;
+  }
+  .duMatrix > div {
+    gap: 2px;
+    margin-bottom: 2px;
+  }
+  .duRead {
+    padding: 13px;
+  }
+  .duet section {
+    scroll-margin-top: calc(var(--headerH, 68px) + 52px);
+  }
+}
+@media screen and (max-width: 365px) {
+  .duHead .duFigure {
+    display: none;
+  }
+  .duet nav a,
+  .duIndex summary {
+    font-size: 11px;
+  }
+}
+@media print {
+  .duFigure {
+    display: none;
+  }
+  .duHead {
+    display: block;
+  }
+  .duLens {
+    border: none;
+    overflow: visible;
+    margin: 0;
+  }
+  .duChoices,
+  .duRead {
+    display: none;
+  }
+  .duStory,
+  .duStory[hidden] {
+    display: block !important;
+    break-inside: avoid;
+    padding: 4mm 0;
+  }
+  .duStory small {
+    display: block;
+    font-size: 9pt;
+  }
+  .duStory h3 {
+    font-size: 13pt;
+  }
+  .duStory .duSides p,
+  .duStory .duTry {
+    font-size: 10pt;
+  }
+  .duBasis {
+    font-size: 9pt;
+  }
+  .duLens ~ section:first-of-type {
+    break-before: page;
+  }
+  .duMatrix button {
+    min-height: 0;
+    outline: none !important;
+  }
+  .duKey {
+    display: none;
+  }
+}
+#result:has(.duet) > .tools {
+  max-width: 988px;
+  margin: 0 auto;
+  position: relative;
+}
+.duMenu {
+  margin: 0;
+  border: none;
+  padding: 0;
+  background: none;
+}
+.duMenu > button {
+  display: none;
+}
+@media screen and (min-width: 741px) {
+  .duMenu,
+  .duMenu > div,
+  .duMenu .actions {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .duMenu .btn {
+    font-size: 13px;
+    padding: 8px 11px;
+  }
+}
+@media screen and (max-width: 740px) {
+  #result:has(.duet) > .tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .duMenu > button {
+    display: block;
+    margin-left: auto;
+    color: #833953;
+  }
+  .duMenu:not(.expanded) > div {
+    display: none;
+  }
+  .duMenu.expanded > div {
+    padding: 8px;
+    flex-wrap: wrap;
+  }
+  .duMenu.expanded {
+    width: 100%;
+    background: #fff;
+    padding: 10px;
+    border-radius: 16px;
+  }
+  .duMenu .wsResult {
+    flex-wrap: wrap;
+  }
+  .duHead h2 {
+    font-size: 20px;
+    text-wrap: balance;
+  }
+  .duChoices:has(button:nth-child(6)) button {
+    font-size: 13px;
+  }
+  .duStory h3 {
+    text-wrap: balance;
+  }
+}
+.duRead button {
+  display: block;
+  margin-top: 12px;
+  padding: 7px 13px;
+  color: #953858;
+  background: white;
+  border-radius: 18px;
+  cursor: pointer;
+  border: 1px solid #eddce6;
+}
+.duIndex[open] summary {
+  margin-bottom: 0;
+}
+@media print {
+  .duet section:has(.duTable > div:nth-child(12)) .duTable > div {
+    font-size: 9pt;
+    line-height: 1.3;
+    padding: 0.7mm;
+  }
+  .duet section:has(.duTable > div:nth-child(12)) article {
+    margin-top: 1.4mm;
+    padding-top: 1.4mm;
+  }
+  .duet section:has(.duTable > div:nth-child(12)) p {
+    font-size: 10pt;
+    line-height: 1.53;
+  }
+  .duet section:has(.duTable > div:nth-child(12)) .duRef {
+    font-size: 9pt;
+  }
+}
+@media print {
+  .duet section:has(article:nth-of-type(7)) article {
+    margin-top: 1.2mm;
+    padding-top: 1.2mm;
+  }
+  .duet section:has(article:nth-of-type(7)) p {
+    line-height: 1.55;
+  }
+}
+@media print {
+  .duet section:has(article:nth-of-type(7)) p {
+    font-size: 9.8pt;
+  }
+  .duet section:has(article:nth-of-type(7)) h3 {
+    font-size: 11pt;
+  }
+}
+.duChoices:has(button:nth-child(7)) {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.duStory .duSplit {
+  margin-top: 21px;
+}
+.duStory .duSplit > span,
+.duStory h4 {
+  margin: 0;
+  color: #493343;
+  font-size: 16px;
+  font-weight: 650;
+  line-height: 1.6;
+}
+.duStory .duSplit > span::after {
+  content: "情境推演";
+  font-size: 12px;
+  font-weight: 500;
+  color: #8d5067;
+  background: #fff2f4;
+  border-radius: 18px;
+  padding: 4px 10px;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+.duStory .duSides {
+  margin: 10px 0 16px;
+}
+.duReason {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+  grid-template-rows: auto 1fr;
+  grid-auto-flow: column;
+  margin: 20px 0;
+}
+.duReason h4::before,
+.duRepair h4::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #cd5b83;
+  margin: 0 9px 3px 0;
+}
+.duReason h4:nth-of-type(2)::before {
+  background: #876ab3;
+}
+.duStory .duReason p,
+.duStory .duRepair p {
+  margin: 5px 0 0;
+  line-height: 1.8;
+  font-size: 15px;
+  color: #53434e;
+}
+.duRepair {
+  background: #f6f8f5;
+  border-radius: 16px;
+  padding: 18px 22px;
+}
+.duRepair h4 {
+  color: #305d54;
+}
+.duRepair h4::before {
+  background: #568f7e;
+}
+.duRepair h4 + h4,
+.duRepair h4:nth-of-type(2) {
+  border-top: 1px solid #dce7df;
+  margin-top: 14px;
+  padding-top: 12px;
+}
+.duRepair p:has(b) {
+  display: flex;
+  gap: 14px;
+}
+.duRepair p b {
+  flex: 0 0 23%;
+  max-width: 190px;
+  color: #9e3a5b;
+}
+.duRepair p:nth-of-type(2) b {
+  color: #705197;
+}
+.duStory .duBasis {
+  margin-top: 15px;
+}
+#pairReading .duLens {
+  margin: 0 0 22px;
+}
+@media screen and (max-width: 740px) {
+  .duReason {
+    display: block;
+    margin: 18px 0;
+  }
+  .duReason h4:nth-of-type(2) {
+    margin-top: 16px;
+  }
+  .duRepair {
+    padding: 15px;
+  }
+  .duRepair p:has(b) {
+    display: block;
+  }
+  .duRepair p b {
+    display: block;
+    max-width: none;
+  }
+  .duStory .duSplit > span,
+  .duStory h4 {
+    font-size: 15px;
+  }
+  .duStory .duSplit > span::after {
+    display: none;
+  }
+  .duStory small {
+    display: block;
+    font-size: 12px;
+    color: #9b3e62;
+    margin-bottom: 5px;
+  }
+  .duChoices:has(button:nth-child(7)) {
+    gap: 3px;
+  }
+  #pairReading .duStory {
+    padding: 14px;
+  }
+}
+@media print {
+  .duLens .duStory + .duStory {
+    break-before: page;
+  }
+  .duStory .duSplit > span::after {
+    display: none;
+  }
+  .duStory .duReason p,
+  .duStory .duRepair p,
+  .duStory .duSides p {
+    font-size: 10.5pt;
+    line-height: 1.65;
+  }
+  .duStory .duSplit {
+    margin-top: 3mm;
+  }
+  .duStory .duReason {
+    margin: 3mm 0;
+  }
+  .duStory .duRepair {
+    padding: 3mm;
+  }
+  .duStory .duBasis {
+    margin-top: 2mm;
+  }
+  .duStory .duSides {
+    margin: 2mm 0;
+  }
+  .duStory .duSplit > span,
+  .duStory h4 {
+    font-size: 11pt;
+  }
+  .duStory .duRepair p b {
+    flex-basis: 16%;
+  }
+}
+.duLens {
+  scroll-margin-top: calc(var(--headerH, 72px) + 24px);
+}
+.duCompare {
+  padding: 22px 32px 12px;
+  background: #fff;
+  border: 1px solid #efe4eb;
+  margin-top: 18px;
+  border-radius: 20px;
+}
+.duCompare > p {
+  color: #756876;
+  font-size: 14px;
+  margin: 3px 0 10px;
+}
+.duCompare button {
+  font: inherit;
+  text-align: left;
+  color: #45333f;
+  display: grid;
+  align-items: baseline;
+  grid-template-columns: 7em 1fr 18px;
+  width: 100%;
+  gap: 10px;
+  padding: 14px 0;
+  border: none;
+  border-top: 1px solid #f0e6eb;
+  background: none;
+  cursor: pointer;
+}
+.duCompare b {
+  font-size: 15px;
+  color: #a63760;
+}
+.duCompare em {
+  font-style: normal;
+  display: block;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #336b5e;
+  margin-top: 3px;
+}
+.duCompare i {
+  font: 22px/1 Georgia;
+  color: #b83b69;
+}
+.duCompare button:hover b {
+  text-decoration: underline;
+}
+@media screen and (max-width: 740px) {
+  .duCompare {
+    padding: 18px 18px 6px;
+  }
+  .duCompare > p {
+    font-size: 12px;
+  }
+  .duCompare button {
+    grid-template-columns: 1fr 16px;
+    gap: 3px;
+    padding: 12px 0;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+  .duCompare button span {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .duCompare button i {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+@media print {
+  .duCompare {
+    padding: 6mm;
+  }
+  .duCompare button {
+    font-size: 11pt;
+    grid-template-columns: 6em 1fr;
+  }
+  .duCompare button i {
+    display: none;
+  }
+  .duCompare em {
+    font-size: 10pt;
+  }
+  .duCompare + .duLens {
+    break-before: page;
+  }
+}
+@media screen {
+  .duChoices:has(button:nth-child(12)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media screen and (max-width: 740px) {
+  .duChoices:has(button:nth-child(12)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media print {
+  .duLens .duChoices {
+    display: none !important;
+  }
+  .duStory .duSplit > span::after {
+    display: none;
+  }
+}

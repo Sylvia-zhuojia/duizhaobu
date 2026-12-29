@@ -1,0 +1,855 @@
+/* Shared controls for the relationship chooser and the report. */
+.rdRelations,
+.relChooser.rdRelations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.rdRelations label,
+.relChooser.rdRelations label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #eadfe5;
+  cursor: pointer;
+  padding: 13px 23px 13px 14px;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+  color: #3b303e;
+}
+.rdRelations label:hover,
+.rdRelations label:focus-within {
+  border-color: #cc88aa;
+}
+.rdRelations label:has(:checked) {
+  border-color: #c85180 !important;
+  background: #fff4f7 !important;
+  box-shadow: 0 0 0 1px #c85180;
+}
+.rdRelations i {
+  display: grid;
+  place-items: center;
+  width: 35px;
+  height: 35px;
+  border-radius: 12px;
+  color: #af4262;
+  background: #fdebf0;
+  flex-shrink: 0;
+}
+.rdRelations label:nth-child(3n + 2) i {
+  color: #7556a4;
+  background: #f2edfc;
+}
+.rdRelations label:nth-child(3n + 3) i {
+  color: #357568;
+  background: #e7f4f2;
+}
+.rdRelations :is(strong, small) {
+  display: block;
+  line-height: 1.5;
+}
+.rdRelations small,
+.relChooser.rdRelations small {
+  font-size: 12px;
+  color: #786b76;
+  margin-top: 2px;
+}
+.rdRelations input,
+.relChooser.rdRelations input {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  right: 10px;
+  top: 12px;
+  accent-color: #bf3562;
+}
+#pairDirection,
+.rdTip {
+  font-size: 14px;
+  color: #705365;
+  background: #fbf4f6;
+  border-radius: 12px;
+  padding: 11px 14px;
+  margin: 0 0 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.rdDialog {
+  width: min(760px, 94vw);
+  max-height: 90dvh;
+  padding: 28px;
+  border: 0;
+  border-radius: 26px;
+  background: #fffcfd;
+  color: #382636;
+  box-shadow: 0 25px 95px #2e12272e;
+}
+.rdDialog::backdrop {
+  background: #2a112344;
+  backdrop-filter: blur(5px);
+}
+.rdDialog :is(h2, h3) {
+  margin: 0;
+}
+.rdDialog h3 {
+  font-size: 16px;
+}
+.rdDialog > .rdNames {
+  margin: 16px 0 24px;
+}
+.rdBar,
+.rdSelector,
+.rdNames,
+.rdPerson,
+.rdRel,
+.rdSwitch,
+.rdScoreActions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rdBar,
+.rdSelector,
+.rdScoreActions {
+  justify-content: space-between;
+}
+.rdNames {
+  flex: 1;
+  min-width: 0;
+}
+.rdPerson,
+.rdRel,
+.rdSwitch,
+.rdLinks button,
+.rdRail button {
+  cursor: pointer;
+  background: white;
+  color: #392c3a;
+  border: 1px solid #ebdfe6;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s;
+  font: inherit;
+}
+.rdPerson {
+  flex: 1;
+  text-align: left;
+  border-radius: 18px;
+  min-width: 0;
+  padding: 12px 16px;
+  line-height: 1.45;
+}
+.rdPerson:disabled {
+  opacity: 1;
+  cursor: auto;
+}
+.rdPerson span:nth-child(2) {
+  min-width: 0;
+}
+.rdPerson b {
+  font-size: 18px;
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.rdPerson small {
+  font-size: 12px;
+  font-weight: 550;
+  color: #99627a;
+}
+.rdP1 small {
+  color: #735e90;
+}
+.rdPerson em {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 13px;
+  font-style: normal;
+  color: #79697a;
+}
+.rdInitial {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #a23656;
+  background: linear-gradient(130deg, #fff1ef, #f9cddd);
+  font-weight: 650;
+  font-size: 18px;
+}
+.rdP1 .rdInitial {
+  color: #674799;
+  background: linear-gradient(130deg, #f7f1ff, #ded1fa);
+}
+.rdSwitch,
+.rdRel {
+  border-radius: 24px;
+  justify-content: center;
+  padding: 10px;
+  color: #7c5066;
+  font-weight: 600;
+  font-size: 14px;
+  gap: 8px;
+  white-space: nowrap;
+}
+.rdSwitch {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+.rdRel {
+  padding: 12px 17px;
+}
+.rdBoard button:not(:disabled):hover,
+.rdNames button:not(:disabled):hover {
+  border-color: #d98bac;
+}
+.rdBoard button:focus-visible,
+.rdDialog button:focus-visible {
+  outline: 2px solid #c84e7e;
+  outline-offset: 2px;
+}
+#result:has(.rdBoard) {
+  max-width: 1050px;
+  margin-inline: auto;
+  padding-top: 18px;
+}
+#result:has(.rdBoard) > .bar.tools {
+  position: relative;
+  max-width: none;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.rdMenu {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  margin: 0;
+  z-index: 7;
+}
+.rdMenu summary,
+.rdMenu[open] summary {
+  display: block;
+  cursor: pointer;
+  color: #675565;
+  font-size: 14px;
+  font-weight: 550;
+  margin: 0;
+  padding: 7px 11px;
+}
+.rdMenu summary::-webkit-details-marker {
+  display: none;
+}
+.rdMenu > div {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  min-width: 205px;
+  background: white;
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow: 0 12px 48px #3a142824;
+  border: 1px solid #ebdfea;
+}
+.rdMenu :is(.actions, .wsResult) {
+  display: contents;
+}
+.rdMenu > div button {
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  gap: 9px;
+  text-align: left;
+  border: none;
+  border-radius: 10px;
+  width: 100%;
+  height: 42px;
+  padding: 8px 10px;
+  font-weight: 500;
+  font-size: 14px;
+  color: #433442;
+  background: #fff;
+}
+.rdMenu > div button:hover {
+  background: #fff3f6;
+}
+.rdMenu small:empty {
+  display: none;
+}
+.rdBoard {
+  color: #392a38;
+  overflow-wrap: anywhere;
+}
+.rdSelector {
+  gap: 22px;
+}
+#rdTabs {
+  scroll-margin-top: calc(var(--headerH, 70px) + 8px);
+  margin: 17px 0;
+}
+#rdTabs .segments {
+  display: flex;
+  width: 100%;
+  padding: 0;
+  background: none;
+  gap: 24px;
+  justify-content: flex-start;
+  border-radius: 0;
+  border-bottom: 1px solid #e8dfe5;
+  box-shadow: none;
+}
+#rdTabs .segments button {
+  flex: none;
+  padding: 10px 5px 13px;
+  font-size: 16px;
+  font-weight: 550;
+  border-bottom: 3px solid transparent;
+  color: #786977;
+  border-radius: 0;
+  box-shadow: none;
+}
+#rdTabs .segments button[data-state="active"] {
+  background: none;
+  color: #ad285a;
+  border-bottom-color: #cb4275;
+}
+.rdHero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 29%;
+  gap: 18px;
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 100% 100%, #e8e3fc, transparent 54%),
+    linear-gradient(132deg, #ffedf1, #fff8f0 65%, #fff9ff);
+  border-radius: 24px;
+  padding: 28px 32px;
+  border: 1px solid #efe2e8;
+}
+.rdHero h1 {
+  font-size: clamp(24px, 2.1vw, 32px);
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.38;
+  margin: 10px 0;
+}
+.rdHero p,
+.rdFoot {
+  line-height: 1.85;
+  font-size: 16px;
+  color: #5e4a59;
+  margin: 0;
+}
+.rdHero small {
+  color: #ac3863;
+  font-size: 13px;
+  font-weight: 600;
+}
+.rdArt {
+  width: 100%;
+  overflow: visible;
+}
+.rdGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(230px, 29%);
+  gap: 16px;
+  margin: 16px 0;
+}
+.rdFocus,
+.rdRail button,
+.rdWheel {
+  padding: 24px;
+  border: 1px solid #eee3e9;
+  border-radius: 20px;
+  background: #fff;
+}
+.rdFocus h2,
+.rdWheel h2 {
+  font-size: 19px;
+  margin: 0 0 10px;
+}
+.rdLinks button {
+  display: grid;
+  grid-template-columns: 30px 1fr 20px;
+  gap: 10px;
+  align-items: baseline;
+  text-align: left;
+  line-height: 1.65;
+  border-width: 1px 0 0;
+  border-color: #f2eaef;
+  width: 100%;
+  padding: 16px 0;
+}
+.rdLinks button:last-child {
+  padding-bottom: 0;
+}
+.rdLinks b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.rdLinks small {
+  color: #b7496e;
+  font: italic 18px Georgia;
+}
+.rdLinks em,
+.rdRail span {
+  display: block;
+  font-style: normal;
+  font-size: 14px;
+  color: #716172;
+  margin-top: 5px;
+  line-height: 1.7;
+}
+.rdLinks svg {
+  color: #9d6076;
+}
+.rdLinks button:hover b {
+  color: #b9325e;
+}
+.rdRail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.rdRail button {
+  text-align: left;
+  display: block;
+  background: linear-gradient(120deg, #fff, #f6f1ff);
+  min-height: 140px;
+}
+.rdRail button:first-child {
+  background: linear-gradient(120deg, #fff, #edf8f6);
+}
+.rdRail svg {
+  color: #8357a2;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.rdRail button:first-child svg,
+.rdRail button:first-child i {
+  color: #34776d;
+}
+.rdRail strong {
+  font-size: 16px;
+  vertical-align: middle;
+}
+.rdRail i {
+  display: block;
+  color: #82599d;
+  font-size: 13px;
+  font-weight: 600;
+  font-style: normal;
+  margin-top: 12px;
+}
+.rdFoot {
+  font-size: 13px;
+  margin: 15px 0;
+}
+.rdOriginal:has(#pairReading) {
+  margin-top: 16px;
+}
+.rdWheel {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  line-height: 1.75;
+}
+.rdWheel .duFigure {
+  width: min(40%, 310px);
+  flex-shrink: 0;
+  position: static;
+}
+.rdEvidence .duet {
+  max-width: none;
+  padding: 0;
+}
+.rdEvidence .panel {
+  margin: 16px 0;
+}
+.rdView .duStory > p:first-of-type {
+  color: #584658;
+  line-height: 1.85;
+}
+.rdView .duStory .duSides > div:first-child {
+  background: #fff2f5;
+}
+.rdView .duStory .duSides > div:nth-child(2) {
+  background: #f6f2ff;
+}
+.rdView .duStory small {
+  display: block;
+  color: #974063;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.rdView .duStory .duSplit > span:after {
+  display: none;
+}
+.rdView .duChoices {
+  gap: 6px;
+}
+.rdView .duChoices button {
+  font-size: 15px;
+  padding: 11px 3px;
+}
+.rdScoreActions {
+  margin-top: 12px;
+  font-size: 13px;
+  color: #736574;
+}
+.rdScoreActions button {
+  flex-shrink: 0;
+}
+#wsTeam {
+  background: #f9f4fb;
+  padding: 16px 20px;
+  border-radius: 14px;
+  margin: 14px 0;
+}
+#wsTeam p {
+  line-height: 1.75;
+}
+#wsTeam details p {
+  white-space: pre-line;
+}
+@media (max-width: 780px) {
+  .rdGrid {
+    display: flex;
+    flex-direction: column;
+  }
+  .rdRail {
+    order: -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .rdRail button {
+    padding: 15px;
+    min-height: 110px;
+  }
+  .rdRail strong {
+    font-size: 14px;
+  }
+  .rdRail span {
+    font-size: 12px;
+  }
+  .rdRail svg {
+    width: 16px;
+    margin-right: 4px;
+  }
+  .rdRail i {
+    margin-top: 8px;
+  }
+  .rdHero {
+    padding: 20px;
+    display: block;
+    position: relative;
+  }
+  .rdHero h1 {
+    font-size: 22px;
+    text-wrap: balance;
+  }
+  .rdHero small {
+    display: block;
+    padding-right: 64px;
+    min-height: 25px;
+  }
+  .rdArt {
+    position: absolute;
+    top: 5px;
+    right: 12px;
+    width: 76px;
+  }
+  .rdHero p {
+    font-size: 15px;
+  }
+  .rdSelector {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 7px;
+  }
+  .rdSelector .rdNames {
+    grid-column: 1/-1;
+  }
+  .rdSelector .rdRel {
+    width: max-content;
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .rdNames {
+    gap: 6px;
+  }
+  .rdPerson {
+    gap: 6px;
+    padding: 10px;
+    border-radius: 15px;
+    position: relative;
+  }
+  .rdPerson b {
+    font-size: 15px;
+  }
+  .rdPerson em {
+    font-size: 11px;
+    position: absolute;
+    right: 7px;
+    top: 10px;
+  }
+  .rdPerson small {
+    font-size: 11px;
+  }
+  .rdInitial {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+  .rdSwitch {
+    width: 30px;
+    height: 30px;
+    padding: 5px;
+  }
+  .rdDialog {
+    padding: 18px;
+  }
+  .rdDialog .rdBar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .rdRelations,
+  .relChooser.rdRelations {
+    gap: 7px;
+  }
+  .rdRelations label,
+  .relChooser.rdRelations label {
+    display: block;
+    padding: 10px 8px;
+  }
+  .rdRelations i {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 5px;
+  }
+  .rdRelations input,
+  .relChooser.rdRelations input {
+    top: 8px;
+    right: 8px;
+  }
+  .rdRelations small,
+  .relChooser.rdRelations small {
+    font-size: 11px;
+  }
+  .rdRelations strong {
+    font-size: 14px;
+  }
+  #rdTabs {
+    margin: 8px 0 14px;
+  }
+  #rdTabs .segments {
+    justify-content: space-between;
+    gap: 0;
+  }
+  #rdTabs .segments button {
+    font-size: 14px;
+    padding: 10px 1px;
+  }
+  .rdFocus,
+  .rdWheel {
+    padding: 17px;
+  }
+  .rdFocus h2 {
+    font-size: 17px;
+  }
+  .rdLinks button {
+    grid-template-columns: 21px 1fr 15px;
+    gap: 7px;
+  }
+  .rdLinks b {
+    font-size: 15px;
+  }
+  .rdLinks em {
+    font-size: 13px;
+  }
+  .rdView .duChoices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .rdView .duChoices:has(button:nth-child(10)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rdView .duChoices button {
+    font-size: 14px;
+  }
+  .rdWheel {
+    flex-direction: column;
+  }
+  .rdWheel .duFigure {
+    width: 100%;
+    max-width: 320px;
+  }
+  .rdWheel .duFigure > div {
+    display: block;
+  }
+}
+@media (max-width: 405px) {
+  .rdInitial {
+    display: none;
+  }
+  .rdPerson {
+    padding: 10px 12px;
+  }
+  .rdPerson b {
+    font-size: 14px;
+  }
+  .rdPerson em {
+    right: 6px;
+  }
+  .rdRail svg {
+    display: none;
+  }
+}
+.rdFactors {
+  display: grid;
+  grid-template-columns: 1.2fr repeat(3, 1fr);
+  margin-top: 14px;
+  padding: 18px 22px;
+  background: #fff;
+  border: 1px solid #efe3ea;
+  border-radius: 19px;
+  gap: 12px;
+}
+.rdFactors > div {
+  display: grid;
+  align-items: center;
+  grid-template-rows: auto 1fr 1fr;
+  gap: 6px;
+  min-width: 0;
+}
+.rdFactors :is(span, small) {
+  font-size: 13px;
+  color: #776975;
+}
+.rdFactors em,
+.rdFactors b {
+  font-size: 14px;
+  font-style: normal;
+  line-height: 1.6;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rdFactors em {
+  color: #503d4a;
+}
+.rdFactors b {
+  color: #a93661;
+}
+.rdFactors b + b {
+  color: #685093;
+}
+.rdDialog label.field {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+}
+#people:has(.combine:not([hidden])) .seat .avatar {
+  color: #a23656;
+  background: #ffe7ee;
+}
+#people:has(.combine:not([hidden])) .seat:last-child .avatar {
+  color: #624694;
+  background: #eee6fe;
+}
+#people:has(.combine:not([hidden])) .seat {
+  border-radius: 16px;
+  background: white;
+}
+#people .rdRelations label strong {
+  font-size: 15px;
+}
+@media (max-width: 740px) {
+  .rdFactors {
+    display: block;
+    padding: 12px;
+  }
+  .rdFactors > div {
+    grid-template-columns: 24% minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto;
+    padding: 5px 0;
+  }
+  .rdFactors :is(span, small, em, b) {
+    font-size: 12px;
+  }
+  .rdFactors em {
+    white-space: normal;
+  }
+  #people:has(.combine:not([hidden])) .heading {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin: 0 0 14px;
+  }
+  #people:has(.combine:not([hidden])) .heading p {
+    display: none;
+  }
+  #people:has(.combine:not([hidden])) .heading h1 {
+    font-size: 22px;
+  }
+  #people .combine h2 {
+    font-size: 16px;
+  }
+  #people .rdRelations label strong {
+    font-size: 13px;
+  }
+  #people .rdRelations label {
+    padding: 8px 6px;
+  }
+  .rdRelations label strong {
+    font-size: 13px;
+  }
+  .rdRelations label:has([value="职场"]) strong {
+    letter-spacing: -0.6px;
+  }
+  .rdDialog .rdRelations {
+    margin: 10px 0;
+  }
+  .rdDialog h2 {
+    font-size: 18px;
+  }
+}
+@media (max-width: 374px) {
+  .rdRelations label small {
+    display: none;
+  }
+  .rdRelations label strong,
+  #people .rdRelations label strong {
+    font-size: 12px;
+  }
+  .rdPerson em {
+    position: static;
+    margin-left: auto;
+    font-size: 10px;
+  }
+  .rdPerson {
+    gap: 2px;
+    padding: 9px 5px;
+  }
+  .rdPerson small {
+    font-size: 10px;
+  }
+}

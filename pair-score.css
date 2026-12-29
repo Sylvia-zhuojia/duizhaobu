@@ -1,0 +1,394 @@
+details.psCard {
+  --ps-ink: #3e3042;
+  --ps-muted: #716473;
+  --ps-line: #ede4ec;
+  --ps-pink: #aa2c55;
+  --ps-violet: #65489a;
+  --ps-wash: #f8f4f8;
+  margin: 16px 0;
+  background: #fff;
+  border: 1px solid var(--ps-line);
+  border-radius: 20px;
+  padding: 0;
+  min-width: 0;
+  color: var(--ps-ink);
+  font:
+    400 14px/1.65 -apple-system,
+    BlinkMacSystemFont,
+    "PingFang SC",
+    "Microsoft YaHei",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  container: ps / inline-size;
+  scroll-margin-top: calc(var(--headerH, 72px) + 15px);
+}
+details.psCard > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 23px;
+  margin: 0;
+  background: linear-gradient(108deg, #fff6f7, white 50%, #f8f6ff);
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+  color: inherit;
+}
+.psCard > summary::-webkit-details-marker {
+  display: none;
+}
+.psCard > summary > svg {
+  width: 38px;
+  flex: none;
+}
+details.psCard[open] > summary {
+  border-radius: 20px 20px 0 0;
+  border-bottom: 1px solid var(--ps-line);
+}
+.psCard .psTitle {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.psCard .psTitle > b {
+  font-size: 17px;
+  line-height: 1.5;
+}
+.psCard .psStatus {
+  font-size: 14px;
+  color: var(--ps-muted);
+  font-weight: 400;
+}
+.psCard .psToggle {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  color: #83324f;
+}
+.psCard[open] .psToggle span {
+  display: none;
+}
+.psCard[open] .psToggle::before {
+  content: "收起";
+}
+.psCard[open] .psToggle svg {
+  transform: rotate(180deg);
+}
+.psCard .psBody {
+  padding: 20px 25px;
+}
+.psCard .psInfo {
+  color: #625867;
+  font-size: 14px;
+}
+.psCard .psTone0 {
+  --ps-action: #20685a;
+  --ps-wash: #eaf7f3;
+}
+.psCard .psTone1 {
+  --ps-action: var(--ps-pink);
+  --ps-wash: #fff1f4;
+}
+.psCard .psTone2 {
+  --ps-action: var(--ps-violet);
+  --ps-wash: #f4f0fc;
+}
+.psCard .psPeople {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin: 13px 0;
+}
+.psCard .psPeople b {
+  font-weight: 600;
+  color: var(--ps-action);
+  background: var(--ps-wash);
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 16px;
+}
+.psCard .psItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 226px 226px;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 15px 0;
+  border-top: 1px solid var(--ps-line);
+}
+.psCard .psText b {
+  display: block;
+  font-weight: 650;
+  font-size: 15px;
+}
+.psCard .psText span {
+  display: block;
+  line-height: 1.6;
+  color: #5b505f;
+}
+.psCard .psPick {
+  display: grid;
+  grid-template-columns: 22px repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  align-items: center;
+  background: var(--ps-wash);
+  padding: 4px;
+  border-radius: 12px;
+}
+.psCard .psPick > b {
+  color: var(--ps-action);
+  text-align: center;
+}
+.psCard .psPick button {
+  display: block;
+  font-weight: 500;
+  line-height: 1.3;
+  font-family: inherit;
+  font-size: 13px;
+  letter-spacing: 0;
+  white-space: nowrap;
+  padding: 0;
+  text-align: center;
+  border-radius: 9px;
+  height: 36px;
+  color: #5f5160;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+.psCard .psPick button:hover {
+  background: #fff8;
+  color: var(--ps-action);
+}
+.psCard .psPick button[aria-pressed="true"] {
+  background: var(--ps-action);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 2px 5px #54253b0a;
+}
+.psCard .psPick button:last-child[aria-pressed="true"] {
+  background: #fff;
+  color: var(--ps-muted);
+  box-shadow: 0 1px 3px #48243914;
+}
+.psCard button:focus-visible,
+.psCard summary:focus-visible {
+  outline: 2px solid #66518e;
+  outline-offset: 2px;
+}
+.psCard .psReport {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+.psCard .psReport > div {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--ps-wash);
+  color: var(--ps-action);
+}
+.psCard .psReport strong {
+  display: block;
+  font-size: 28px;
+  margin: 3px 0;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.psCard .psReport span {
+  display: block;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.psCard .psTrack {
+  height: 5px;
+  background: #fff;
+  border-radius: 5px;
+  margin: 9px 0;
+}
+.psCard .psTrack i {
+  display: block;
+  height: 100%;
+  background: var(--ps-action);
+  border-radius: inherit;
+  transition: width 0.2s;
+}
+.psCard .psResult {
+  margin: 12px 0;
+}
+.psCard .psResult b {
+  font-size: 15px;
+}
+.psCard .psResult > div {
+  margin-top: 4px;
+  line-height: 1.8;
+}
+.psCard .psRule {
+  font-size: 13px;
+  color: var(--ps-muted);
+  border-top: 1px solid var(--ps-line);
+  padding-top: 12px;
+}
+@container ps (max-width:795px) {
+  .psCard .psItem {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .psCard .psText {
+    grid-column: 1/-1;
+  }
+  .psCard .psPick button {
+    height: 39px;
+  }
+}
+@container ps (max-width:540px) {
+  .psCard .psBody {
+    padding: 14px 15px;
+  }
+  .psCard .psItem {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .psCard .psPeople {
+    gap: 5px;
+  }
+  .psCard .psPeople b {
+    padding: 4px 9px;
+  }
+  .psCard .psReport {
+    gap: 6px;
+  }
+  .psCard .psReport > div {
+    padding: 11px 7px;
+  }
+  .psCard .psReport span {
+    font-size: 12px;
+  }
+  .psCard .psReport strong {
+    font-size: 23px;
+  }
+  details.psCard > summary {
+    padding: 14px;
+    gap: 9px;
+  }
+  .psCard > summary > svg {
+    width: 29px;
+  }
+  .psCard .psTitle {
+    display: block;
+  }
+  .psCard .psTitle b {
+    font-size: 16px;
+  }
+  .psCard .psStatus {
+    display: block;
+    font-size: 12px;
+  }
+  .psCard .psToggle {
+    font-size: 13px;
+    gap: 2px;
+  }
+}
+@media print {
+  .psCard[open] .psItem,
+  .psCard .psBottom {
+    break-inside: avoid;
+  }
+  .psCard .psPick button:not([aria-pressed="true"]),
+  .psCard .psToggle {
+    display: none;
+  }
+  .psCard .psPick {
+    display: flex;
+    justify-content: space-around;
+  }
+  .psCard .psPick button[aria-pressed="true"] {
+    color: var(--ps-action);
+    background: #fff;
+  }
+}
+.psCard .psComparison:not(:empty) {
+  margin-top: 12px;
+  padding: 4px 0 16px;
+  border-bottom: 1px solid var(--ps-line);
+}
+.psCard :is(.psAxis, .psScale) {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) 60px;
+  align-items: center;
+  gap: 16px;
+  min-height: 34px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.psCard :is(.psAxis, .psScale) > span:last-child {
+  text-align: right;
+  color: var(--ps-muted);
+}
+.psCard .psScale {
+  color: var(--ps-muted);
+}
+.psCard .psScale > div {
+  position: relative;
+  height: 18px;
+}
+.psCard .psScale > div > span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.psCard .psScale > div > span:nth-child(2) {
+  left: 50%;
+}
+.psCard .psScale > div > span:nth-child(3) {
+  left: 100%;
+}
+.psCard .psAxis > div {
+  height: 2px;
+  background: var(--ps-line);
+  position: relative;
+}
+.psCard .psAxis > div::after {
+  position: absolute;
+  content: "";
+  width: 2px;
+  height: 10px;
+  top: 50%;
+  left: 50%;
+  background: var(--ps-line);
+  transform: translate(-50%, -50%);
+}
+.psCard .psAxis i {
+  position: absolute;
+  height: 4px;
+  top: -1px;
+  background: #d9b3cf;
+  z-index: 1;
+}
+.psCard .psAxis b {
+  white-space: nowrap;
+  width: max-content;
+  background: var(--ps-action);
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  border-radius: 20px;
+  min-width: 22px;
+  line-height: 22px;
+  font-size: 11px;
+  font-weight: 650;
+  padding: 0 5px;
+  text-align: center;
+  color: white;
+  transform: translate(-50%, -50%);
+}
+@container ps (max-width:360px) {
+  .psCard :is(.psAxis, .psScale) {
+    grid-template-columns: 52px minmax(0, 1fr) 42px;
+    gap: 14px;
+    font-size: 12px;
+  }
+}

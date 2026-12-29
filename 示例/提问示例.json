@@ -1,0 +1,41 @@
+{
+  "demo": true,
+  "finished": true,
+  "v2": true,
+  "mode": "ask",
+  "question": "对方回消息很慢，我该怎么开口？",
+  "scene": "恋爱",
+  "branch": 1,
+  "people": [
+    {
+      "rows": [
+        {
+          "basis": "",
+          "why": "",
+          "status": "待核"
+        },
+        {
+          "basis": "",
+          "why": "",
+          "status": "待核"
+        },
+        {
+          "basis": "",
+          "why": "",
+          "status": "待核"
+        },
+        {
+          "basis": "",
+          "why": "",
+          "status": "待核"
+        },
+        {
+          "basis": "",
+          "why": "",
+          "status": "待核"
+        }
+      ]
+    }
+  ],
+  "context": "我只想知道晚上还能不能通话，对方却以为要等有空长聊时再回。"
+}
