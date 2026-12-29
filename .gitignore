@@ -34,6 +34,10 @@ kit/*.webp
 个人解读.html
 人物档案*.json
 *账号迁移包*.json
+*交互读本迁移包*.json
+qq-mailer.json
+mailer.json
+selected-mailbox
 *版合集*.json
 *人物合集*.json
 *合盘报告*.md
