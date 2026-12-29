@@ -1797,7 +1797,7 @@ async function go(k) {
       ))
     )
       return;
-    return ws.account(openRecord);
+    return ws.account(openRecord, go);
   }
   if (k === "storeReport") {
     if (

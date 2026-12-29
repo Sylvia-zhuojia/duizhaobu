@@ -35,7 +35,9 @@ export function DropArea({ onFile }: { onFile?: (file: File) => void }) {
           <strong>
             {isDragActive ? "松开以选择文件" : "拖放文件或点击选择"}
           </strong>
-          <small role="status">{error || "分析记录或人物库备份 · JSON"}</small>
+          <small role="status">
+            {error || "账号迁移包、人物库备份或分析记录 · JSON"}
+          </small>
         </div>
       )}
     </div>

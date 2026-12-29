@@ -239,18 +239,30 @@ function saveText(text) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
-function account(open) {
+function account(open, navigate) {
   if (!me.email) return login();
-  const refresh = () => account(open);
+  const refresh = () => account(open, navigate);
   panel(
     "我的账号",
     `<div class="wsUser"><b>${esc(me.email)}</b><small>${me.preview ? "本机演示空间 · 仅限虚构数据" : "账号同步 · 人物库与分析记录"}</small></div>
  <div class="bar"><h3>我的报告</h3><button class="link" id="wsRefresh">刷新</button></div>
- <div id="wsList">正在读取…</div><div class="actions"><button class="btn soft sm" id="wsGuests">导入本机人物</button><button class="btn soft sm" id="wsImport">导入历史报告</button><input type="file" id="wsUpload" hidden accept=".md,.txt" multiple><button class="btn sm" id="wsLogout">退出登录</button></div><p>人物请从顶部「导入」选择人物库备份。报告可导入 Markdown 或纯文本，删除档案时保存过的报告会单独保留。</p>`,
+ <div id="wsList">正在读取…</div>
+ <div class="actions">
+ <button class="btn soft sm" id="wsPackage">导入迁移包或人物备份</button>
+ <button class="btn soft sm" id="wsGuests">导入浏览器人物</button>
+ <button class="btn soft sm" id="wsImport">导入文本报告</button>
+ <input type="file" id="wsUpload" hidden accept=".md,.txt" multiple>
+ <button class="btn sm" id="wsLogout">退出登录</button></div>
+ <p>${me.preview ? "演示账号不能导入私人迁移包。" : "迁移包和人物备份请选择 JSON 文件。换电脑时用同一邮箱登录即可，无需重复导入。"}文本报告支持 Markdown 和 TXT。删除人物时，已保存的报告会保留。</p>`,
     true,
   );
   if (me.bookError) info("交互读本未载入，刷新页面可重试。普通档案仍可使用。");
   button("wsRefresh", refresh);
+  $("wsPackage").hidden = !!me.preview;
+  button("wsPackage", () => {
+    dialog.close();
+    return navigate("open");
+  });
   button("wsLogout", async () => {
     await api("logout");
     location.reload();
@@ -331,6 +343,11 @@ function account(open) {
           .join("") || "<p>还没有保存的报告。完成分析后可在这里继续查看。</p>";
       all.forEach(({ id, kind, rev }, i) => {
         button("wsRead" + i, async () => {
+          if (kind === "library" && id === archiveId) {
+            await restoreEditions();
+            dialog.close();
+            return navigate("myReading");
+          }
           const row = await api("read", { kind, id });
           if (kind === "record" && row.body.data)
             activeSave.set(row.body.data, {
