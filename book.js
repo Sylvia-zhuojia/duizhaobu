@@ -108,7 +108,7 @@ function render(o, name, blocks, app = false) {
     .map((t) => t.title)
     .concat("建议");
   const labels = [...blocks.map(([k]) => k), "全部"];
-  return `<div class="folio ${o.reading.dateOnly ? "dateOnly" : ""} ${art ? "withArt" : ""}"><div class="folioTop"><div><h1>${esc(name || "我的报告")}</h1><small>${app ? "个人解读" : "对照簿 · 个人解读"}</small></div><div class="folioMeta"><div>${o.reading.known.map((k) => `<span>${esc(k)}</span>`).join("")}</div><small>盘面解读仅供核对，文中场景为举例。</small></div></div>
+  return `<div class="folio ${o.reading.dateOnly ? "dateOnly" : ""} ${art ? "withArt" : ""}"><div class="folioTop"><div><h1>${esc(name || "我的报告")}</h1><small>${app ? "个人解读" : "兔不乖·知间 · 个人解读"}</small></div><div class="folioMeta"><div>${o.reading.known.map((k) => `<span>${esc(k)}</span>`).join("")}</div><small>盘面解读仅供核对，文中场景为举例。</small></div></div>
 ${o.reading.mismatch.length ? `<aside>资料有冲突，请核对${esc(o.reading.mismatch.join("、"))}。</aside>` : ""}
 <div id="folioTabs">${app ? "" : labels.map((n, i) => `<button data-part="${i}">${n}</button>`).join("")}</div>
 <nav class="cxQuick" aria-label="按生活主题读交叉验证"><button type="button" data-chart="交叉验证">${icon("spark", 16)} 交叉验证</button>${links.map((title, i) => `<button type="button" data-chart="交叉验证" data-jump="life-${i}">${esc(title)}</button>`).join("")}</nav>
@@ -146,7 +146,7 @@ function trackChapters(root) {
   return update;
 }
 function standalone(o, name, css, extra = []) {
-  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · 对照簿</title><style>body{margin:0;background:#fdfbfd}*{box-sizing:border-box}${css}</style><body>${render(o, name, parts(o, extra), false)}<script>
+  return `<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(name)} · 兔不乖·知间</title><style>body{margin:0;background:#fdfbfd}*{box-sizing:border-box}${css}</style><body>${render(o, name, parts(o, extra), false)}<script>
 const track=(${trackChapters.toString()})(document);
 const parts=document.querySelectorAll('.folioPart'),tabs=document.querySelectorAll('[data-part]');
 function show(i){document.querySelector(".folio").classList.toggle("showAll",i===parts.length);parts.forEach((part,n)=>part.hidden=i!==n&&i!==parts.length);tabs.forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));}

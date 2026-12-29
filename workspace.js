@@ -142,13 +142,13 @@ async function init() {
 function login() {
   if (!hosted || me.offline) {
     panel(
-      "邮箱登录",
+      "兔不乖·知间 · 邮箱登录",
       `<p>当前打开的是离线版。使用运行中的账号版工作台，即可登录、保存人物和同步报告。</p><a class="btn main" href="http://127.0.0.1:4318/" target="_blank" rel="noreferrer">打开本机账号版 ↗</a><p>换电脑时请使用同一个服务器网址。本机服务需要先启动。离线文件中的私人资料不会自动上传。</p>`,
     );
     return;
   }
   panel(
-    "邮箱登录",
+    "兔不乖·知间 · 邮箱登录",
     `<p>${me.preview ? "本机演示 · 请使用 demo@example.test 等虚构邮箱。验证码显示在此窗口，仅供测试。" : me.enabled ? "首次验证后自动建立账户。登录后，保存的人物、分析记录和 AI 报告可在同一站点跨设备查看。" : "服务器尚未配置 Gmail 发信。请先完成服务端邮件设置。"}</p>
  <label>邮箱地址<input id="wsEmail" autocomplete="email" type="email" placeholder="${me.preview ? "demo@example.test" : "name@example.com"}"></label>
  <div class="wsCode"><input id="wsCode" aria-label="邮箱验证码" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位验证码" maxlength="6"><button id="wsSend" class="btn soft">获取验证码</button></div>
@@ -203,7 +203,7 @@ function saveText(text) {
   a.href = URL.createObjectURL(
     new Blob([text], { type: "text/markdown;charset=utf-8" }),
   );
-  a.download = "对照簿报告.md";
+  a.download = "兔不乖·知间报告.md";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }

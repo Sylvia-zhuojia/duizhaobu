@@ -103,7 +103,7 @@ function navigation(chapters) {
 function view(s) {
   const a = s.people.map((p) => p.bio.name),
     m = map.model(s.people, a, s.positions);
-  return `<div class="duet"><div class="duHead"><div><small>对照簿　/　${types[s.relation][0]}合盘</small><h1>${esc(a[0])} <i>＆</i> ${esc(a[1])}</h1><h2>${esc(s.title)}</h2><p>${esc(s.lead)}</p></div>${m ? '<div class="duFigure">' + map.orbit(m) + "<div><b>外圈 · " + esc(a[0]) + "</b>　<b>内圈 · " + esc(a[1]) + "</b></div></div>" : ""}</div>
+  return `<div class="duet"><div class="duHead"><div><small>兔不乖·知间　/　${types[s.relation][0]}合盘</small><h1>${esc(a[0])} <i>＆</i> ${esc(a[1])}</h1><h2>${esc(s.title)}</h2><p>${esc(s.lead)}</p></div>${m ? '<div class="duFigure">' + map.orbit(m) + "<div><b>外圈 · " + esc(a[0]) + "</b>　<b>内圈 · " + esc(a[1]) + "</b></div></div>" : ""}</div>
  ${s.focus?.length && m ? map.lens(m, s.focus, s.overview) : ""}
  <div class="duNote">${esc(s.limit)}</div>
  ${navigation(s.chapters)}

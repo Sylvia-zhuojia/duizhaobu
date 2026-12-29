@@ -6,6 +6,7 @@ __pycache__/
 *.env*
 个人综合盘-*.json
 对照簿-人物库-*.json
+兔不乖·知间-人物库-*.json
 对照记录*.json
 
 # Legacy artwork stays local and is excluded from new builds.

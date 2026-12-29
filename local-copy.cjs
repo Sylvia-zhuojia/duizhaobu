@@ -61,7 +61,7 @@ function localCopies(html, editions, href) {
   return {
     personal: inject(html, { editions }).replace(
       /<title>.*?<\/title>/,
-      "<title>我的完整分析 · 本机私人版</title>",
+      "<title>兔不乖·知间 ZHIJIAN · 本机私人版</title>",
     ),
     launcher: inject(html, { personalHref: href }),
   };

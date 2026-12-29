@@ -1,4 +1,4 @@
 interface:
-  display_name: "对照簿 · 个人与关系交叉验证"
+  display_name: "兔不乖·知间 ZHIJIAN · 个人与关系交叉验证"
   short_description: "从真实事件出发，对照西方星盘、八字、紫微、MBTI 与盖洛普，核实分歧与例外"
   default_prompt: "请用 $astro-dialogue 先讲最有个人特点的结论，再结合真实经历解释性格、别人眼中的我、事业和赚钱、感情、家庭与未来选择。对照五套资料，指出什么情况会改变判断。"

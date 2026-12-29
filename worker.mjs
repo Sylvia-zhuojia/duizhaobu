@@ -43,16 +43,16 @@ async function sendCode(env, to, code) {
     await command("RCPT TO:<" + to + ">", 250);
     await command("DATA", 354);
     const message = [
-      "From: =?UTF-8?B?" + b64("对照簿") + "?= <" + from + ">",
+      "From: =?UTF-8?B?" + b64("兔不乖·知间") + "?= <" + from + ">",
       "To: <" + to + ">",
       "Date: " + new Date().toUTCString(),
-      "Subject: =?UTF-8?B?" + b64("对照簿登录验证码") + "?=",
+      "Subject: =?UTF-8?B?" + b64("兔不乖·知间登录验证码") + "?=",
       "MIME-Version: 1.0",
       "Content-Type: text/plain; charset=utf-8",
       "Content-Transfer-Encoding: base64",
       "",
       b64(
-        "你的对照簿登录验证码为 " +
+        "你的兔不乖·知间登录验证码为 " +
           code +
           "，10 分钟内有效。请勿转发。若非本人操作，请忽略。",
       )

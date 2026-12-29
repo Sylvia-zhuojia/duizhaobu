@@ -7,6 +7,7 @@ import { Tabs } from "radix-ui";
 import {
   Search,
   UserRound,
+  UserRoundSearch,
   Orbit,
   ArrowUpRight,
   BookOpen,
@@ -55,6 +56,7 @@ const icons = {
   open: FolderOpen,
   addnew: Plus,
   person: UserRound,
+  other: UserRoundSearch,
   ask: MessagesSquare,
   find: Search,
 };
@@ -205,20 +207,29 @@ export function header(active: string, logo: string, account = "") {
   mount(
     document.getElementById("top")!,
     <>
-      <button className="brand" data-do="home">
+      <button
+        className="brand"
+        data-do="home"
+        aria-label="兔不乖·知间 ZHIJIAN，回工作台"
+        title="回工作台"
+      >
         <img src={logo} alt="" />
-        对照簿
+        <span className="zjMark">
+          兔不乖·知间<small>ZHIJIAN</small>
+        </span>
       </button>
-      <nav>
+      <nav aria-label="工作台导航">
         {(
           [
-            ["home", "工作台"],
-            ["people", "人物库"],
-            ["duo", "双人合盘"],
-            ["library", "知识库"],
-            ["doc", "使用指南"],
-          ] as [Key, string][]
-        ).map(([id, title]) => {
+            ["person", "知己", "分析自己"],
+            ["other", "知彼", "分析他人"],
+            ["duo", "之间", "双人合盘"],
+            ["ask", "问知", "有事想问"],
+            ["people", "知库", "人物档案"],
+            ["library", "知识卡", "知识库"],
+            ["doc", "指南", "使用指南"],
+          ] as [Key, string, string][]
+        ).map(([id, title, caption]) => {
           const Icon = icons[id];
           return (
             <button
@@ -228,7 +239,10 @@ export function header(active: string, logo: string, account = "") {
               aria-current={active === id ? "page" : undefined}
             >
               <Icon size={17} />
-              {title}
+              <span>
+                {title}
+                <small>{caption}</small>
+              </span>
             </button>
           );
         })}
@@ -286,6 +300,15 @@ function Mini({ index }: { index: number }) {
             <Sparkles size={22} />
           </span>
         </>
+      ) : index === 3 ? (
+        <>
+          <span className="zjOrbit"></span>
+          <span className="zjPerson">
+            <UserRoundSearch size={38} strokeWidth={1.65} />
+          </span>
+          <span className="zjLabel">沟通偏好</span>
+          <span className="zjLabel zjRight">情绪需求</span>
+        </>
       ) : index === 1 ? (
         <>
           <span className="bubble">换份工作会更好吗？</span>
@@ -323,9 +346,9 @@ export function home(data: HomeData, skyDial: string) {
       <div className="krHero">
         <img alt="" className="skyDial" src={skyDial} />
         <h1>
-          我的<em>对照簿</em>
+          兔不乖·<em>知间</em> <span className="zjLatin">ZHIJIAN</span>
         </h1>
-        <p>了解自己，也看看两个人怎样相处。</p>
+        <p>知自己，知彼此。</p>
         <button className="searchStart" data-do="find">
           <Search size={19} />
           搜索人物、知识卡，或直接提问<kbd>⌘ K</kbd>
@@ -366,15 +389,17 @@ export function home(data: HomeData, skyDial: string) {
       </div>
       <div className="quick">
         {[
-          ["person", "分析一个人", "一次看完性格、工作、关系、家庭和未来"],
-          ["ask", "我有疑惑", "说说最近的烦恼，找一个能试的办法"],
-          ["duo", "双人合盘", "比较两人的习惯、测评和出生盘"],
-        ].map(([id, name, sub], i) => (
+          ["person", "知己", "分析自己", "看自身优势、事业与感情"],
+          ["other", "知彼", "分析他人", "理解对方的表达和需要"],
+          ["duo", "之间", "双人合盘", "看两人的差异和相处方式"],
+          ["ask", "问知", "有事想问", "理清困惑，找到下一步"],
+        ].map(([id, name, purpose, sub], i) => (
           <button key={id} data-do={id} className="launch">
-            <Mini index={i} />
+            <Mini index={[0, 3, 2, 1][i]} />
             <span className="launchDetails">
               <span>
                 <b>{name}</b>
+                <span className="zjPurpose">{purpose}</span>
                 <small>{sub}</small>
               </span>
               <span className="goArrow">
@@ -387,7 +412,7 @@ export function home(data: HomeData, skyDial: string) {
       {people.length > 0 && (
         <>
           <div className="sectionTitle">
-            <h2>最近更新的人物</h2>
+            <h2>知库 · 最近更新</h2>
             <button data-do="people">
               全部人物
               <ArrowRight size={14} />

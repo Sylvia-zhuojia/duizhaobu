@@ -51,9 +51,9 @@ if (require.main === module) {
     });
     send = (email, code) =>
       mail.sendMail({
-        from: { name: "对照簿", address: env.GMAIL_USER },
+        from: { name: "兔不乖·知间", address: env.GMAIL_USER },
         to: email,
-        subject: "对照簿登录验证码",
+        subject: "兔不乖·知间登录验证码",
         text:
           "本次登录验证码为 " +
           code +
@@ -69,7 +69,7 @@ if (require.main === module) {
     file: path.join(base, preview ? "preview.sqlite" : "accounts.sqlite"),
   }).listen(port, host, () =>
     console.log(
-      "对照簿 " +
+      "兔不乖·知间 " +
         origin +
         (preview ? " · 虚构邮箱预览" : send ? " · 邮件登录" : " · 发信待配置"),
     ),
