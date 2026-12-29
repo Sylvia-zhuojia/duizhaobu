@@ -21,15 +21,11 @@ import {
   Users,
   LockKeyhole,
   ArrowRight,
-  Compass,
-  Quote,
-  Heart,
-  Star,
-  Moon,
-  Sun,
+  RefreshCw,
   ChevronRight,
   FileText,
 } from "lucide-react";
+import { Firmament, Seal } from "./Firmament";
 import { DropArea } from "./DropArea";
 const roots = new Map<HTMLElement, Root>();
 function mount(host: HTMLElement, body: ReactNode) {
@@ -198,12 +194,21 @@ export function panels(
 type Profile = { name: string; id: string; group: string; city: string };
 type HomeData = {
   personal?: boolean;
+  submitQuestion: (value: string) => void;
   personalHref?: string;
   people: Profile[];
   resume?: string;
   topics: { id: number; label: string; text: string }[];
 };
 export function header(active: string, logo: string, account = "") {
+  const navigation = [
+    ["home", "工作台"],
+    ["people", "人物档案"],
+    ["duo", "双人合盘"],
+    ["ask", "问知"],
+    ["library", "知识卡"],
+    ["doc", "指南"],
+  ];
   mount(
     document.getElementById("top")!,
     <>
@@ -211,7 +216,6 @@ export function header(active: string, logo: string, account = "") {
         className="brand"
         data-do="home"
         aria-label="兔不乖·知间 ZHIJIAN，回工作台"
-        title="回工作台"
       >
         <img src={logo} alt="" />
         <span className="zjMark">
@@ -219,257 +223,235 @@ export function header(active: string, logo: string, account = "") {
         </span>
       </button>
       <nav aria-label="工作台导航">
-        {(
-          [
-            ["person", "知己", "分析自己"],
-            ["other", "知彼", "分析他人"],
-            ["duo", "之间", "双人合盘"],
-            ["ask", "问知", "有事想问"],
-            ["people", "知库", "人物档案"],
-            ["library", "知识卡", "知识库"],
-            ["doc", "指南", "使用指南"],
-          ] as [Key, string, string][]
-        ).map(([id, title, caption]) => {
-          const Icon = icons[id];
-          return (
-            <button
-              key={id}
-              data-do={id}
-              className={active === id ? "on" : ""}
-              aria-current={active === id ? "page" : undefined}
-            >
-              <Icon size={17} />
-              <span>
-                {title}
-                <small>{caption}</small>
-              </span>
-            </button>
-          );
-        })}
+        {navigation.map(([id, title]) => (
+          <button
+            key={id}
+            data-do={id}
+            className={active === id ? "on" : ""}
+            aria-current={active === id ? "page" : undefined}
+          >
+            {title}
+          </button>
+        ))}
       </nav>
       <div className="actions">
         <button
           className="loupe"
-          title="搜索 ⌘ K"
+          title="搜索人物、操作与知识卡 ⌘ K"
           data-do="find"
           aria-label="搜索"
         >
           <Search size={19} />
         </button>
-        <button className="btn" data-do="open">
-          <FolderOpen size={16} />
-          导入
+        <button
+          className="loupe"
+          title="导入文件"
+          data-do="open"
+          aria-label="导入文件"
+        >
+          <FolderOpen size={19} />
         </button>
         <button className="btn main" data-do="addnew">
-          <Plus size={17} />
+          <Plus size={16} />
           添加人物
         </button>
         <button
           className="btn wsAccount"
           data-do="account"
-          title={account || "邮箱登录"}
+          title={account ? "我的账号和报告" : "邮箱登录"}
           aria-label={account ? "我的账号" : "邮箱登录"}
         >
-          <UserRound size={16} />
+          <UserRound size={17} />
           <span>{account ? "我的账号" : "登录"}</span>
         </button>
       </div>
     </>,
   );
 }
-function Mini({ index }: { index: number }) {
-  return (
-    <span aria-hidden className={"canvas mini" + index}>
-      {index === 0 ? (
-        <>
-          <span className="stack"></span>
-          <span className="snapshot">
-            <span className="face">
-              <UserRound size={29} />
-            </span>
-            <span className="personLines">
-              <b>我的性格与优势</b>
-              <span>
-                <i>沟通</i>
-                <i>思考</i>
-                <i>行动</i>
-              </span>
-            </span>
-          </span>
-          <span className="sticker">
-            <Sparkles size={22} />
-          </span>
-        </>
-      ) : index === 3 ? (
-        <>
-          <span className="zjOrbit"></span>
-          <span className="zjPerson">
-            <UserRoundSearch size={38} strokeWidth={1.65} />
-          </span>
-          <span className="zjLabel">沟通偏好</span>
-          <span className="zjLabel zjRight">情绪需求</span>
-        </>
-      ) : index === 1 ? (
-        <>
-          <span className="bubble">换份工作会更好吗？</span>
-          <span className="reply">
-            <MessagesSquare size={17} />
-            先聊聊你的顾虑吧
-          </span>
-        </>
-      ) : (
-        <>
-          <span className="circleChart">
-            {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
-              <i key={n} style={{ transform: "rotate(" + n * 22.5 + "deg)" }} />
-            ))}
-            <Sun size={31} />
-          </span>
-          <span className="circleChart second">
-            <Moon size={31} />
-          </span>
-          <span className="join">
-            <Heart size={21} fill="currentColor" />
-          </span>
-        </>
-      )}
-      <Star size={13} className="shine" />
-      <Sparkles size={17} className="glint" />
-    </span>
-  );
-}
-export function home(data: HomeData, skyDial: string) {
+function Dashboard({ data }: { data: HomeData }) {
   const { people, topics, resume } = data;
-  mount(
-    document.getElementById("home")!,
+  const logged = document.body.classList.contains("hasAccount");
+  const [draft, write] = useState("");
+  const read = data.personal || data.personalHref;
+  const label = read ? "我的完整分析" : "开始个人分析";
+  return (
     <>
-      <div className="krHero">
-        <img alt="" className="skyDial" src={skyDial} />
-        <h1>
-          兔不乖·<em>知间</em> <span className="zjLatin">ZHIJIAN</span>
-        </h1>
-        <p>知自己，知彼此。</p>
-        <button className="searchStart" data-do="find">
-          <Search size={19} />
-          搜索人物、知识卡，或直接提问<kbd>⌘ K</kbd>
-        </button>
-      </div>
-      {data.personal ? (
-        <button className="openReading" data-do="myReading">
-          <FileText size={21} />
-          <span>
-            我的完整分析
-            <small>
-              {document.body.classList.contains("hasAccount")
-                ? "账号读本 · 查看完整个人分析"
-                : "本机私人版 · 查看全部主题和两种时辰"}
-            </small>
-          </span>
-          <ChevronRight size={20} />
-        </button>
-      ) : data.personalHref ? (
-        <a className="openReading" href={data.personalHref}>
-          <FileText size={21} />
-          <span>
-            我的完整分析<small>打开本机私人版 · 含生辰与排盘对照</small>
-          </span>
-          <ChevronRight size={20} />
-        </a>
-      ) : null}
-      {resume && (
-        <button data-do="resume" className="resume">
-          <FileText size={17} />
-          继续上次分析<span>{resume}</span>
-          <ChevronRight size={16} />
-        </button>
-      )}
-      <div className="sectionTitle">
-        <h2>开始分析</h2>
-        <small>
-          <LockKeyhole size={13} />
-          {document.body.classList.contains("hasAccount")
-            ? "已登录 · 人物与报告按账号保存"
-            : "访客模式 · 资料保存在当前浏览器"}
-        </small>
-      </div>
-      <div className="quick">
+      <section className="zjSky">
+        <Firmament />
+        <div className="zjIntro">
+          <div className="zjOverline">
+            <span>✦</span> ZHIJIAN <i /> 个人与关系分析
+          </div>
+          <h1>
+            知自己<span>，</span>知彼此
+          </h1>
+          <p>从星盘、八字、紫微到人格与优势，读懂你的选择和关系。</p>
+          <div className="zjCTAs">
+            {data.personalHref && !data.personal ? (
+              <a className="zjCta" href={data.personalHref}>
+                {label}
+                <ArrowRight size={17} />
+              </a>
+            ) : (
+              <button className="zjCta" data-do={read ? "myReading" : "person"}>
+                {label}
+                <ArrowRight size={17} />
+              </button>
+            )}
+            <button
+              className="zjCta alt"
+              data-do={
+                logged ? "account" : people.length ? "people" : "personalDemo"
+              }
+            >
+              <BookOpen size={16} />
+              {logged
+                ? "我的报告"
+                : people.length
+                  ? "我的档案"
+                  : "查看示例报告"}
+            </button>
+          </div>
+        </div>
+      </section>
+      <div className="zjShortcuts">
         {[
-          ["person", "知己", "分析自己", "看自身优势、事业与感情"],
-          ["other", "知彼", "分析他人", "理解对方的表达和需要"],
-          ["duo", "之间", "双人合盘", "看两人的差异和相处方式"],
+          ["person", "知己", "分析自己", "性格、天赋和人生方向"],
+          ["other", "知彼", "分析他人", "表达方式与内心需要"],
+          ["duo", "之间", "双人合盘", "相处默契与分歧解法"],
           ["ask", "问知", "有事想问", "理清困惑，找到下一步"],
-        ].map(([id, name, purpose, sub], i) => (
-          <button key={id} data-do={id} className="launch">
-            <Mini index={[0, 3, 2, 1][i]} />
-            <span className="launchDetails">
-              <span>
-                <b>{name}</b>
-                <span className="zjPurpose">{purpose}</span>
-                <small>{sub}</small>
-              </span>
-              <span className="goArrow">
-                <ArrowUpRight size={20} />
-              </span>
+        ].map(([action, name, purpose, detail], i) => (
+          <button key={action} className={"zjWay way" + i} data-do={action}>
+            <Seal index={i} />
+            <span>
+              <strong>{name}</strong>
+              <em>{purpose}</em>
+              <small>{detail}</small>
             </span>
+            <ArrowUpRight size={16} />
           </button>
         ))}
       </div>
-      {people.length > 0 && (
-        <>
-          <div className="sectionTitle">
-            <h2>知库 · 最近更新</h2>
+      {resume && (
+        <button data-do="resume" className="zjResume">
+          <FileText size={16} />
+          继续上次分析<span>{resume}</span>
+          <ChevronRight size={15} />
+        </button>
+      )}
+      <div className="zjShelf">
+        <section className="zjProfiles">
+          <div className="zjRow">
+            <h2>人物档案</h2>
             <button data-do="people">
-              全部人物
+              查看全部
               <ArrowRight size={14} />
             </button>
           </div>
-          <div className="recent">
-            {people.slice(0, 4).map((p, i) => (
-              <button key={p.id} data-do={"use-" + p.id}>
-                <span className={"avatar tone" + i}>
-                  {Array.from(p.name)[0]}
-                </span>
+          {people.length > 0 ? (
+            <div className="zjRoster">
+              {people.slice(0, 3).map((x, i) => (
+                <div key={x.id}>
+                  <button data-do={"use-" + x.id} className="zjView">
+                    <span className={"avatar tone" + i}>
+                      {Array.from(x.name)[0]}
+                    </span>
+                    <span>
+                      <b>{x.name}</b>
+                      <small>
+                        {[x.group, x.city].filter(Boolean).join(" · ") ||
+                          "个人档案"}
+                      </small>
+                    </span>
+                  </button>
+                  <button
+                    data-do={"pairwith-" + x.id}
+                    title={"与" + x.name + "合盘"}
+                  >
+                    <Orbit size={16} />
+                    合盘
+                  </button>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="zjEmpty">
+              <button data-do="addnew">
                 <span>
-                  <b>{p.name}</b>
-                  <small>{p.group || p.city || "个人档案"}</small>
+                  <Plus size={21} />
                 </span>
-                <ChevronRight size={16} />
+                <div>
+                  <b>添加第一位人物</b>
+                  <small>保存一次资料，随时分析或合盘</small>
+                </div>
+                <ChevronRight size={17} />
+              </button>
+              <button data-do="open">
+                <FolderOpen size={16} />
+                导入已有档案
+              </button>
+            </div>
+          )}
+          <p className="zjLocal">
+            <LockKeyhole size={13} />
+            {logged ? "人物档案已连接至个人账号" : "访客资料仅保留在此浏览器"}
+            {!logged && <button data-do="account">登录同步</button>}
+          </p>
+        </section>
+        <section className="zjAsk">
+          <div className="zjRow">
+            <h2>从一个问题开始</h2>
+            <button data-do="rotate">
+              <RefreshCw size={14} />
+              换一组
+            </button>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              data.submitQuestion(draft.trim());
+            }}
+          >
+            <MessagesSquare size={18} />
+            <input
+              aria-label="写下你的问题"
+              maxLength={1200}
+              placeholder="写下最近让你纠结的一件事…"
+              value={draft}
+              onChange={(e) => write(e.target.value)}
+            />
+            <button aria-label="继续提问" title="继续提问">
+              <ArrowRight size={18} />
+            </button>
+          </form>
+          <div className="zjQuestions">
+            {topics.map(({ id, label, text }) => (
+              <button key={id} data-do={"topic-" + id}>
+                <small>{label}</small>
+                <span>{text}</span>
+                <ChevronRight size={15} />
               </button>
             ))}
           </div>
-        </>
-      )}
-      <div className="sectionTitle">
-        <h2>从一个问题开始</h2>
-        <button data-do="rotate">
-          <Compass size={16} />
-          换一组
-        </button>
+        </section>
       </div>
-      <div className="topicList">
-        {topics.map(({ id, label, text }) => (
-          <button key={id} data-do={"topic-" + id}>
-            <Quote size={14} />
-            <b>{label}</b>
-            {text}
-            <ChevronRight size={16} />
-          </button>
-        ))}
-      </div>
-      <div className="demos">
+      <div className="zjSamples">
         <button data-do="personalDemo">
-          <Sparkles size={16} />
-          看人物详解示例
+          <Sparkles size={15} />
+          个人解读示例
         </button>
         <button data-do="demo">
-          <BookOpen size={16} />
-          看交叉验证示例
+          <BookOpen size={15} />
+          交叉验证示例
         </button>
         <button data-do="pairdemo">
-          <Orbit size={16} />
-          看双人合盘示例
+          <Orbit size={15} />
+          双人合盘示例
         </button>
       </div>
-    </>,
+    </>
   );
+}
+export function home(data: HomeData) {
+  mount(document.getElementById("home")!, <Dashboard data={data} />);
 }

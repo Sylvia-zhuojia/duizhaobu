@@ -1,4 +1,3 @@
-const skyArt = require("./sky-art");
 const {
   analyze,
   labels,
@@ -170,18 +169,19 @@ async function home() {
     text: entries[id][2],
   }));
   const paint = () =>
-    kit.home(
-      {
-        personal: !!DB.editions?.length,
-        personalHref: DB.personalHref,
-        topics,
-        people: roster,
-        resume: d
-          ? (d.question || d.name || "还没填完的记录").slice(0, 60)
-          : "",
-      },
-      skyArt.dial(),
-    );
+    kit.home({
+      personal: !!DB.editions?.length,
+      personalHref: DB.personalHref,
+      topics,
+      submitQuestion: (text) => fresh("ask", undefined, false, text),
+      people: roster,
+      resume: d
+        ? (d.joined
+            ? d.people.map((p) => p.bio?.name || "匿名").join(" × ")
+            : d.name || d.question || "还没填完的记录"
+          ).slice(0, 60)
+        : "",
+    });
   paint();
   try {
     await fetchRoster();
@@ -475,7 +475,7 @@ function start(
     result();
   } else entry();
 }
-async function fresh(m, i, other = false) {
+async function fresh(m, i, other = false, text = "") {
   if (!(await canReplace())) return;
   const e = entries[i];
   start(
@@ -486,7 +486,7 @@ async function fresh(m, i, other = false) {
       scene: m === "person" ? "全部" : e?.[1] || "个人",
       auto: m === "ask" && !e,
       name: "",
-      question: e?.[2] || "",
+      question: text || e?.[2] || "",
       context: "",
       people: [empty()],
     },
@@ -494,6 +494,7 @@ async function fresh(m, i, other = false) {
     null,
     false,
   );
+  if (text) dirty = true;
   if (m === "ask" && !e) $("asktext").focus({ preventScroll: true });
 }
 function change(key, v) {
@@ -562,7 +563,7 @@ function entry() {
   $("entry").innerHTML =
     `<div class="bar">${libraryReturn ? crumb(pairing ? "duo" : "people", pairing ? "返回合盘" : "返回人物库") : crumb("home", "返回工作台")}<div class="actions">${pers ? btn("switch", "切换人物", "user", "btn sm") : btn("attach", d.people[0]?.bio?.name ? "切换人物" : "关联人物", "user", "btn soft sm")}${btn("save", "保存记录", "save", "btn sm")}</div></div>
  ${!pers && d.people[0]?.bio?.name ? '<div class="flex space"><span class="badge">已关联 · ' + esc(d.people[0].bio.name) + "</span>" + btn("detach", "取消关联", "close", "link") + "</div>" : ""}
- <div class="heading"><h1>${libraryReturn ? (activeProfile ? "编辑人物" : "添加人物") : intro()}</h1><p>${pers && libraryReturn ? "填写昵称并选择性别即可保存。习惯、测评和出生资料可以稍后补充。" : pers && d.other ? "先征得对方同意，再填对方提供的资料。不清楚的地方可以留空。" : pers ? "选习惯、填测评或导入排盘，有一项就能开始。只用这次选择的资料。" : "只写一句就可以。你还可以补充最近发生的事。"}</p></div>
+ <div class="heading"><h1>${libraryReturn ? (activeProfile ? "编辑人物" : "添加人物") : intro()}</h1><p>${pers && libraryReturn ? "填写昵称并选择性别即可保存。可随时回来补充习惯和排盘。" : pers && d.other ? "先征得对方同意，再填对方提供的资料。不清楚的地方可以留空。" : pers ? "选习惯、填测评或导入排盘，有一项就能开始。只用这次选择的资料。" : "只写一句就可以。你还可以补充最近发生的事。"}</p></div>
  ${
    pers
      ? `<div class="panel bioForm"><div class="cols"><label class="field">怎么称呼这个人？<input id="nickname" maxlength="40" placeholder="${libraryReturn ? "请输入昵称" : "自己或昵称，选填"}" value="${esc(d.name)}"></label><div class="field audience"><b>分析对象</b><div class="pills">${["我自己", "其他人"].map((t, i) => btn("subject-" + i, t, "", "pill" + (!!d.other === !!i ? " pick" : ""))).join("")}</div></div></div>
@@ -578,7 +579,7 @@ function entry() {
  }
  ${pers ? `<details id="moreDepth" class="panel" ${d.depth.some((v) => v >= 0) ? "open" : ""}><summary>再聊四个问题，读懂压力、爱情和选择 <small>选填</small></summary>${depth.extra.map(([label, opts], i) => `<div class="interview"><b>${label}</b><div class="pills">${opts.map((text, n) => `<button class="pill ${d.depth[i] === n ? "pick" : ""}" data-do="depth-${i}-${n}" aria-pressed="${d.depth[i] === n}">${text}</button>`).join("")}</div></div>`).join("")}</details>` : ""}
  <details class="panel" id="pr" ${pers || d.review ? "open" : ""}><summary>已有的报告和出生资料（选填）</summary><div id="profilebox">${profiles()}</div></details>
- ${pers && libraryReturn ? `<div class="bar space permitNote"><small>只保存档案、习惯和已采用的报告。请确认本人同意在当前空间保存。</small>${activeProfile ? btn("cloneprofile", "另存为新人物", "plus", "link") : ""}</div>` : ""}
+ ${pers && libraryReturn ? `<div class="bar space permitNote"><small>${ws.user ? "保存到当前账号，可跨设备查看。" : "仅保存在本机。"}请先取得本人同意。</small>${activeProfile ? btn("cloneprofile", "另存为新人物", "plus", "link") : ""}</div>` : ""}
  <div class="bar submitrow floatingActions">${pers ? btn("keep", activeProfile ? "保存到人物库" : "存入人物库", "save", libraryReturn ? "btn main" : "btn") : ws.user ? "<small>完成后保存到当前账号</small>" : "<small>问题仅在本机处理</small>"}${btn("run", (pers ? "查看人物分析" : "帮我理一理") + icon("arrow"), null, libraryReturn ? "btn" : "btn main big")}</div>
  ${pers ? "" : `<h2 class="space">不知道怎么问？</h2>${groups[rotation].map((i) => `<button class="listbtn" data-do="fill-${i}">${tile(symbol[entries[i][1]], colors[entries[i][1]])}<span>${entries[i][2]}</span>${icon("diag")}</button>`).join("")}`}`;
   if (pers) {
@@ -621,6 +622,10 @@ function entry() {
       Object.keys(scopeNames).indexOf(d.scene),
       (i) => {
         scopeChange(Object.keys(scopeNames)[i]);
+        const label = $("entry").querySelector(
+          ".editScope:has(#scopeTabs) summary",
+        );
+        if (label) label.textContent = "分析范围 · " + scopeNames[d.scene];
         scopeUI();
       },
     );
@@ -636,10 +641,37 @@ function entry() {
   }
   if (pers) {
     const host = $("entry");
-    for (const parts of [
-      [".bioForm", "#pr"],
-      [".habitForm", "#moreDepth", ".permitNote", ".floatingActions"],
-    ]) {
+    const columns = libraryReturn
+      ? [
+          [".bioForm", ".permitNote", ".floatingActions"],
+          [".habitForm", "#moreDepth", "#pr"],
+        ]
+      : [
+          [".bioForm", "#pr"],
+          [".habitForm", "#moreDepth", ".floatingActions"],
+        ];
+    host.classList.toggle("profileEdit", libraryReturn);
+    if (libraryReturn) {
+      const extra = document.createElement("details");
+      extra.className = "editScope";
+      extra.innerHTML = "<summary>补充生日、城市、分组与备注（选填）</summary>";
+      const meta = host.querySelector(".metaForm");
+      meta.replaceWith(extra);
+      extra.append(meta);
+      extra.open = !!activeProfile;
+      const scope = document.createElement("details");
+      scope.className = "editScope";
+      scope.innerHTML =
+        "<summary>分析范围 · " + esc(scopeNames[d.scene]) + "</summary>";
+      scope.append($("scopeTabs"), $("scopeHint"));
+      host.querySelector(".scopeLabel").replaceWith(scope);
+      for (const el of [scope, extra])
+        el.ontoggle = () => {
+          if (el.open && el.getBoundingClientRect().bottom > innerHeight - 100)
+            el.scrollIntoView({ block: "center", behavior: "instant" });
+        };
+    }
+    for (const parts of columns) {
       const column = document.createElement("div");
       column.className = "personCol";
       for (const sel of parts) {
@@ -1845,6 +1877,16 @@ async function go(k) {
     return page("library");
   }
   if (k === "find") return searchAll();
+  if (k.startsWith("pairwith-")) {
+    const id = k.slice(9);
+    if (!personAt(id)) return msg("这份档案已变更，请重新选择。");
+    pairing = true;
+    slots = [id, null];
+    rel = groupFilter = filterText = "";
+    await peoplePage();
+    if (screen === "people") await picker(1);
+    return;
+  }
   if (k === "duo" || k === "people") {
     pairing = k === "duo";
     rel = "";
@@ -1918,7 +1960,7 @@ async function go(k) {
     return refresh();
   }
   if (
-    /^(people|addnew|clears|keep|switch|attach|swap|merge|backup|restore|choose|rel|picked|use|editbio|slot|drop)(-|$)/.test(
+    /^(people|addnew|seatnew|clears|keep|switch|attach|swap|merge|backup|restore|choose|rel|picked|use|editbio|slot|drop)(-|$)/.test(
       k,
     )
   )
@@ -2160,12 +2202,8 @@ function syncPair() {
     slots.every((id) => id && pairedAt(id)) && slots[0] !== slots[1];
   const type = duet.types[rel];
   $("relationLabel").textContent = selected
-    ? "02　" +
-      pairedAt(slots[1]).name +
-      " 是 " +
-      pairedAt(slots[0]).name +
-      " 的谁"
-    : "02　B 是 A 的谁";
+    ? pairedAt(slots[1]).name + " 是 " + pairedAt(slots[0]).name + " 的谁？"
+    : "选择两人的关系";
   $("pairDirection").textContent =
     selected && rel
       ? rd.hint(
@@ -2174,15 +2212,21 @@ function syncPair() {
         )
       : "";
   $("pairDirection").hidden = !selected || !rel;
+  $("relation").classList.toggle("pending", !selected);
+  $("relation")
+    .querySelectorAll("input")
+    .forEach((input) => (input.disabled = !selected));
+  $("agree").disabled = !selected || !type;
   $("merge").disabled = !selected || !type || !$("agree").checked;
   $("pairHint").textContent = !selected
-    ? "请选两位不同的人。"
+    ? "先选两位不同的人，再选择关系。"
     : !type
       ? "请选择这两个人的关系。"
       : slots.every((id) => syn.hasSky(pairedAt(id)?.sky))
         ? "两份出生盘齐全，可查看双向比较盘。"
         : "仅对照已知资料，不补出生时刻。";
-  $("merge").innerHTML = (type ? "开始分析" : "开始合盘") + " " + icon("arrow");
+  $("merge").innerHTML =
+    (type ? "查看" + type[0] + "分析" : "开始合盘") + " " + icon("arrow");
 }
 
 let listLimit = 24,
@@ -2190,6 +2234,7 @@ let listLimit = 24,
   slots = [null, null],
   rel = "",
   pickedPurpose = "switch",
+  newSeat = null,
   profileVersion = 0,
   activeProfile = null,
   filterText = "",
@@ -2250,17 +2295,27 @@ function rosterGrid() {
  <div class="bar below">${btn("use-" + x.id, "查看分析", "user", "link")}${btn("editbio-" + x.id, "编辑", null, "link")}${btn("drop-" + x.id, "删除", null, "crumb")}</div></article>`;
       })
       .join("") ||
-    `<div class="panel emptyState"><h2>${roster.length ? "没有找到这个人" : "先存下第一位人物"}</h2><p>${roster.length ? "换个名字、分组或城市试试。" : "先填昵称、选性别。习惯、测评和出生资料可以随时补。"}</p>${roster.length ? btn("clears", "显示全部", "rotate", "btn") : btn("addnew", "添加人物", "plus", "btn main")}</div>`;
+    `<div class="panel emptyState"><h2>${roster.length ? "没有找到这个人" : "先存下第一位人物"}</h2><p>${roster.length ? "换个名字、分组或城市试试。" : "填写昵称和性别，即可保存。习惯和出生资料之后也能补充。"}</p>${roster.length ? btn("clears", "显示全部", "rotate", "btn") : btn("addnew", "添加人物", "plus", "btn main")}</div>`;
 }
 function displaySlots() {
   $("seats").innerHTML = slots
     .map((id, i) => {
       const x = pairedAt(id);
-      return `<button class="seat" data-do="choose-${i}">${x ? initials(x.name, i) : '<span class="avatar">' + icon("plus") + "</span>"}<span><small>人物 ${i ? "B" : "A"}</small><b>${x ? esc(x.name) : "点选人物"}</b></span>${icon("diag", 15)}</button>`;
+      const adding =
+        !x && !availableProfiles().some((p) => p.id !== slots[1 - i]);
+      return `<button class="seat" data-do="choose-${i}">${x ? initials(x.name, i) : '<span class="avatar">' + icon("plus") + "</span>"}<span><small>人物 ${i ? "B" : "A"}</small><b>${x ? esc(x.name) : adding ? "添加人物" : "选择人物"}</b></span><span class="seatAction">${x ? "更换" : ""} ${icon("diag", 14)}</span></button>`;
     })
     .join(btn("swap", "", "rotate", "swap"));
+  $("seats").querySelector(".swap").disabled = !slots.some(Boolean);
   $("seats").querySelector(".swap").setAttribute("aria-label", "交换 A 和 B");
   $("agree").checked = false;
+  $("people")
+    .querySelectorAll('[data-do^="preset-"]')
+    .forEach((button) => {
+      const pair = DB.editions?.[Number(button.dataset.do.slice(7))]?.pairStudy;
+      button.hidden =
+        !!pair && pair.people.every((p, i) => slots[i] === p.bio.id);
+    });
   document
     .querySelectorAll("#relation input")
     .forEach((input) => (input.checked = input.value === rel));
@@ -2273,11 +2328,16 @@ async function peoplePage() {
     return dbError();
   }
   kit.clear($("people"));
+  if (pairing && !slots.some(Boolean)) {
+    const pair = DB.editions?.find((e) => e.pairStudy)?.pairStudy;
+    if (pair?.people.every((p) => personAt(p.bio.id)))
+      slots = pair.people.map((p) => p.bio.id);
+  }
   const options = [...new Set(roster.map((x) => x.group).filter(Boolean))];
   if (!options.includes(groupFilter)) groupFilter = "";
   $("people").innerHTML =
-    `<div class="bar heading"><div><h1>${pairing ? "之间 · 双人合盘" : "知库 · 人物档案"}</h1><p>${pairing ? "关系决定解读重点。更换人物后，请重新选择关系。" : "按人物保存资料，随时查看和切换。"}</p></div><div class="actions">${pairing ? btn("pairdemo", "看合盘示例", "spark", "btn soft") : btn("backup", "备份人物库", "save") + btn("duo", "双人合盘", "spark", "btn soft")}</div></div>
- <div class="panel combine" ${pairing ? "" : "hidden"}><div class="bar"><h2>01　选择两个人</h2><div class="actions">${DB.editions?.map((e, i) => (e.pairStudy ? btn("preset-" + i, "选用 " + e.pairStudy.people.map((p) => esc(p.bio.name)).join(" 和 "), "user", "btn soft sm") : "")).join("") || ""}</div></div>
+    `<div class="bar heading"><div><h1>${pairing ? "之间 · 双人合盘" : "知库 · 人物档案"}</h1><p>${pairing ? "选择两个人和关系，了解彼此的差异与相处方式。" : "按人物保存资料，随时查看和切换。"}</p></div><div class="actions">${pairing ? btn("pairdemo", "查看合盘示例", "spark", "btn soft") : btn("backup", "备份人物库", "save") + btn("duo", "双人合盘", "spark", "btn soft")}</div></div>
+ <div class="panel combine" ${pairing ? "" : "hidden"}><div class="bar"><h2>选择合盘对象</h2><div class="actions">${DB.editions?.map((e, i) => (e.pairStudy ? btn("preset-" + i, "选用 " + e.pairStudy.people.map((p) => esc(p.bio.name)).join(" 和 "), "user", "btn soft sm") : "")).join("") || ""}</div></div>
  <div class="lineJoin"><div id="seats"></div></div>
  <h2 id="relationLabel">02　B 是 A 的谁</h2><div id="relation" role="radiogroup" aria-labelledby="relationLabel" class="relChooser rdRelations">${rd.choices("pair-kind", rel)}</div><div id="pairDirection" hidden></div>
  <div class="bar"><div><label class="consent"><input id="agree" type="checkbox">双方都同意本次合盘</label><small id="pairHint" aria-live="polite"></small></div><button class="btn main big" id="merge" data-do="merge" disabled>开始合盘</button></div></div>
@@ -2330,9 +2390,11 @@ async function picker(intent) {
   ).filter(
     (t) => typeof intent !== "number" || t.id !== "picked-" + slots[1 - intent],
   );
+  const addAction = typeof intent === "number" ? "seatnew-" + intent : "addnew";
+  if (typeof intent === "number" && !items.length) return go(addAction);
   if (intent !== "attach")
     items.push({
-      id: "addnew",
+      id: addAction,
       icon: "addnew",
       name: "添加人物",
       sub: "新建档案",
@@ -2492,9 +2554,15 @@ async function keep(asNew = false) {
     if (libraryReturn && screen === "entry") {
       libraryReturn = false;
       groupFilter = "";
-      if (pairing && !slots.includes(p.id) && !slots.every(Boolean)) {
+      if (
+        pairing &&
+        !existing &&
+        !slots.includes(p.id) &&
+        (newSeat !== null || !slots.every(Boolean))
+      ) {
         rel = "";
-        slots[slots[0] ? 1 : 0] = p.id;
+        slots[newSeat ?? (slots[0] ? 1 : 0)] = p.id;
+        newSeat = null;
       }
       refresh();
       await peoplePage();
@@ -2563,10 +2631,11 @@ async function libraryAction(k, confirmed = false) {
       a === "picked" && typeof pickedPurpose === "number"
         ? pairedAt(id)
         : personAt(id);
-  if (k === "addnew") {
+  if (k === "addnew" || k.startsWith("seatnew-")) {
     const inPair = screen === "people" && pairing;
     if (!confirmed && !(await canReplace())) return;
     pairing = inPair;
+    newSeat = inPair && k.startsWith("seatnew-") ? Number(id) : null;
     start(
       {
         v2: true,
