@@ -1,3 +1,4 @@
+const { archiveId, fromAccount } = require("./edition-check");
 const models = require("./models");
 const vault = require("./profiles");
 const hosted = ["https:", "http:"].includes(location.protocol);
@@ -12,13 +13,18 @@ const esc = (x) =>
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;");
+let closeLogin;
 const dialog = document.body.appendChild(document.createElement("dialog"));
 dialog.id = "workspace";
 dialog.onclose = () => {
+  closeLogin?.();
+  closeLogin = undefined;
   dialog.replaceChildren();
   dialog.className = "";
 };
 function panel(title, html, wide = false) {
+  closeLogin?.();
+  closeLogin = undefined;
   dialog.className = wide ? "wsWide" : "";
   dialog.innerHTML = `<div class="bar"><h2>${esc(title)}</h2><button class="crumb" id="wsClose" aria-label="关闭">关闭 ×</button></div>${html}<div id="wsInfo" role="status"></div>`;
   $("wsClose").onclick = () => dialog.close();
@@ -69,13 +75,27 @@ async function migrate(backup) {
       throw Error("报告格式有误");
     return { id: x.id, body: { title: x.title, text: x.text } };
   });
+  if (backup.editions) {
+    const editions = fromAccount(backup, me.email);
+    reports.push({
+      id: archiveId,
+      body: {
+        owner: me.email,
+        editions,
+        title: "我的完整分析 · 交互读本",
+        text: "包含个人星盘、时辰对照和已授权合盘。在首页点「我的完整分析」或从「之间」选取人物。删除本读本不会删除已另存的人物和报告正文。",
+      },
+    });
+  }
   if (
     !confirm(
       "确认将 " +
         people.length +
         " 份人物档案、" +
-        reports.length +
-        " 份完整报告同步到 " +
+        backup.reports.length +
+        " 份报告" +
+        (backup.editions ? "和 1 套交互读本（含出生资料与解读）" : "") +
+        "同步到 " +
         me.email +
         "？请确认已取得授权。已有编号将跳过。",
     )
@@ -95,7 +115,13 @@ async function migrate(backup) {
       added += items.length;
     }
   }
+  if (backup.editions) await restoreEditions();
   return "新增 " + added + " 份资料。人物见人物库，报告见我的账号。";
+}
+async function restoreEditions() {
+  if (!me.email || me.preview) return;
+  const row = await api("read", { kind: "library", id: archiveId });
+  DB.editions = fromAccount(row.body, me.email);
 }
 async function init() {
   if (!hosted) return;
@@ -106,6 +132,12 @@ async function init() {
     return;
   }
   if (!me.email) return;
+  if (me.hasBook)
+    try {
+      await restoreEditions();
+    } catch {
+      me.bookError = true;
+    }
   document.body.classList.add("hasAccount");
   $("keepPermit").nextSibling.textContent =
     "这是我的资料，或已获本人同意保存到当前邮箱账号。";
@@ -140,6 +172,13 @@ async function init() {
   });
 }
 function login() {
+  if (!hosted && DB.accountUrl?.startsWith("https://")) {
+    panel(
+      "兔不乖·知间 · 邮箱登录",
+      `<p>这是本机私人版。打开在线工作台，用同一个邮箱登录，就能在其他电脑查看已同步的资料。</p><a class="btn main" href="${esc(DB.accountUrl)}" target="_blank" rel="noreferrer">打开在线工作台 ↗</a><p>本机资料不会自动上传。首次同步请在登录后选择「我的账号」，导入迁移包。</p>`,
+    );
+    return;
+  }
   if (!hosted || me.offline) {
     panel(
       "兔不乖·知间 · 邮箱登录",
@@ -147,29 +186,22 @@ function login() {
     );
     return;
   }
-  panel(
-    "兔不乖·知间 · 邮箱登录",
-    `<p>${me.preview ? "本机演示 · 请使用 demo@example.test 等虚构邮箱。验证码显示在此窗口，仅供测试。" : me.enabled ? "首次验证后自动建立账户。登录后，保存的人物、分析记录和 AI 报告可在同一站点跨设备查看。" : "服务器尚未配置 Gmail 发信。请先完成服务端邮件设置。"}</p>
- <label>邮箱地址<input id="wsEmail" autocomplete="email" type="email" placeholder="${me.preview ? "demo@example.test" : "name@example.com"}"></label>
- <div class="wsCode"><input id="wsCode" aria-label="邮箱验证码" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位验证码" maxlength="6"><button id="wsSend" class="btn soft">获取验证码</button></div>
- <div id="wsSent" role="status"></div><button class="btn main" id="wsLogin">登录并同步</button>
- <p>登录会切换到独立的账号空间。本机档案需手动导入。请先保存当前的离线分析。</p>`,
-  );
-  const email = () => $("wsEmail").value.trim();
-  button("wsSend", async () => {
-    const v = await api("code", { email: email() });
-    $("wsSent").textContent = v.previewCode
-      ? "测试验证码　" + v.previewCode
-      : "验证码已发出，10 分钟内有效。";
-    $("wsCode").focus();
+  if (!me.enabled) {
+    panel(
+      "邮箱登录暂未开放",
+      "<p>当前站点还没有完成发信配置。你可以继续以访客身份分析，资料保存在本机。</p>",
+    );
+    return;
+  }
+  panel("兔不乖·知间", '<div id="wsLoginMount"></div>');
+  closeLogin = require("./kit/Login.tsx").renderLogin($("wsLoginMount"), {
+    preview: !!me.preview,
+    send: (email) => api("code", { email }),
+    verify: async (email, code) => {
+      await api("login", { email, code });
+      location.reload();
+    },
   });
-  button("wsLogin", async () => {
-    await api("login", { email: email(), code: $("wsCode").value.trim() });
-    location.reload();
-  });
-  $("wsCode").onkeydown = (e) => {
-    if (e.key === "Enter") $("wsLogin").click();
-  };
 }
 const rich = (s) =>
   String(s)
@@ -214,13 +246,46 @@ function account(open) {
     "我的账号",
     `<div class="wsUser"><b>${esc(me.email)}</b><small>${me.preview ? "本机演示空间 · 仅限虚构数据" : "账号同步 · 人物库与分析记录"}</small></div>
  <div class="bar"><h3>我的报告</h3><button class="link" id="wsRefresh">刷新</button></div>
- <div id="wsList">正在读取…</div><div class="actions"><button class="btn soft sm" id="wsImport">导入历史报告</button><input type="file" id="wsUpload" hidden accept=".md,.txt" multiple><button class="btn sm" id="wsLogout">退出登录</button></div><p>人物请从顶部「导入」选择人物库备份。报告可导入 Markdown 或纯文本，删除档案时保存过的报告会单独保留。</p>`,
+ <div id="wsList">正在读取…</div><div class="actions"><button class="btn soft sm" id="wsGuests">导入本机人物</button><button class="btn soft sm" id="wsImport">导入历史报告</button><input type="file" id="wsUpload" hidden accept=".md,.txt" multiple><button class="btn sm" id="wsLogout">退出登录</button></div><p>人物请从顶部「导入」选择人物库备份。报告可导入 Markdown 或纯文本，删除档案时保存过的报告会单独保留。</p>`,
     true,
   );
+  if (me.bookError) info("交互读本未载入，刷新页面可重试。普通档案仍可使用。");
   button("wsRefresh", refresh);
   button("wsLogout", async () => {
     await api("logout");
     location.reload();
+  });
+  $("wsGuests").hidden = !!me.preview;
+  button("wsGuests", async () => {
+    const guest = await vault.localPeople();
+    const rows = guest.length
+      ? vault.restore(
+          { format: "duizhaobu-people-1", items: guest },
+          await vault.list(),
+        )
+      : [];
+    if (!rows.length)
+      return info(
+        "当前浏览器没有待导入的人物。离线版资料请先从知库备份，再用顶部「导入」。",
+      );
+    if (
+      !confirm(
+        "将以下 " +
+          rows.length +
+          " 人的档案（含备注）复制到 " +
+          me.email +
+          "？\n" +
+          rows
+            .slice(0, 15)
+            .map((r) => r.name)
+            .join("、") +
+          (rows.length > 15 ? "…" : "") +
+          "\n请确认已获得相关人员的云端存储许可。本机原件会保留。",
+      )
+    )
+      return;
+    await vault.write(rows);
+    info("已导入 " + rows.length + " 份档案，可在知库查看。");
   });
   button("wsImport", () => $("wsUpload").click());
   $("wsUpload").onchange = async (e) => {
@@ -265,12 +330,25 @@ function account(open) {
           )
           .join("") || "<p>还没有保存的报告。完成分析后可在这里继续查看。</p>";
       all.forEach(({ id, kind, rev }, i) => {
-        button("wsRead" + i, async () =>
-          read((await api("read", { kind, id })).body, open, refresh),
-        );
+        button("wsRead" + i, async () => {
+          const row = await api("read", { kind, id });
+          if (kind === "record" && row.body.data)
+            activeSave.set(row.body.data, {
+              id,
+              rev: row.rev,
+              task: Promise.resolve(),
+              justOpened: row.body.data.finished === true,
+            });
+          read(row.body, open, refresh);
+        });
         button("wsRemove" + i, async () => {
           if (confirm("删除这份账号报告？")) {
             await api("delete", { id, kind, rev });
+            if (kind === "library" && id === archiveId) {
+              delete DB.editions;
+              location.reload();
+              return;
+            }
             refresh();
           }
         });
@@ -296,6 +374,13 @@ async function save(d, text) {
   if (!state) {
     state = { id: vault.uid(), rev: 0, task: Promise.resolve() };
     activeSave.set(d, state);
+  }
+  if (state.justOpened) {
+    state.justOpened = false;
+    if (!d.other && !d.joined && d.finished) {
+      state.json = json;
+      return;
+    }
   }
   const body = { title: title(d), text, data: JSON.parse(json) };
   state.task = state.task

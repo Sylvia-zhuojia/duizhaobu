@@ -78,6 +78,12 @@ async function test() {
     const write = (client, kind, id, body, rev = 0, status = 200) =>
       client("write", { kind, items: [{ id, body, rev }] }, status);
     await write(a, "person", person.id, person);
+    assert.equal((await a("me")).hasBook, false);
+    await write(a, "library", "interactive-editions-v1", {
+      title: "读本",
+      owner: "test@example.test",
+      editions: [{ title: "示例" }],
+    });
     for (const kind of ["ai", "record", "library"])
       await write(a, kind, "report-1", {
         title: "样本",
@@ -86,6 +92,12 @@ async function test() {
       });
     clock += 61000;
     await login(b);
+    assert.equal((await b("me")).hasBook, true);
+    assert.deepEqual(
+      (await b("read", { kind: "library", id: "interactive-editions-v1" })).body
+        .editions,
+      [{ title: "示例" }],
+    );
     assert.deepEqual((await b("list", { kind: "person" }))[0].body, person);
     for (const kind of ["ai", "record", "library"])
       assert.equal(
@@ -96,6 +108,18 @@ async function test() {
     await write(a, "person", person.id, person, 1, 409);
     assert.equal((await a("list", { kind: "person" }))[0].body.name, "已更改");
     await login(other);
+    assert.equal((await other("me")).hasBook, false);
+    await other(
+      "read",
+      { kind: "library", id: "interactive-editions-v1" },
+      404,
+    );
+    await b("delete", {
+      kind: "library",
+      id: "interactive-editions-v1",
+      rev: 1,
+    });
+    assert.equal((await a("me")).hasBook, false);
     assert.equal((await other("list", { kind: "person" })).length, 0);
     await other("read", { kind: "record", id: "report-1" }, 404);
     await other("list", { kind: "person", account: "test@example.test" }, 401);
@@ -142,3 +166,37 @@ test()
     console.error(e);
     process.exitCode = 1;
   });
+{
+  const { sender } = require("./mailer.cjs");
+  assert.equal(
+    sender({ QQ_MAIL_USER: "example@qq.com", GMAIL_APP_PASSWORD: "unrelated" }),
+    null,
+  );
+  assert.equal(
+    sender({ GMAIL_USER: "example@qq.com", GMAIL_APP_PASSWORD: "example" }),
+    null,
+  );
+  assert.equal(
+    sender({ QQ_MAIL_USER: "example@qq.com", QQ_MAIL_AUTH_CODE: "test-only" })
+      .host,
+    "smtp.qq.com",
+  );
+  assert.equal(
+    sender({ GMAIL_USER: "example@gmail.com", GMAIL_APP_PASSWORD: "test-only" })
+      .host,
+    "smtp.gmail.com",
+  );
+  const { fromAccount } = require("./edition-check");
+  const record = structuredClone(require("./personal-demo.json"));
+  record.demo = false;
+  const account = "owner@example.test",
+    backup = { owner: account, editions: [{ title: "示例", record }] };
+  assert.throws(() => fromAccount(backup, "other@example.test"));
+  assert.throws(() =>
+    fromAccount(
+      { ...backup, editions: [{ ...backup.editions[0], apiKey: "test-only" }] },
+      account,
+    ),
+  );
+  assert.equal(fromAccount(backup, account).length, 1);
+}

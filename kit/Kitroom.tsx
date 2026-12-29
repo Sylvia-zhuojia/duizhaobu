@@ -358,7 +358,12 @@ export function home(data: HomeData, skyDial: string) {
         <button className="openReading" data-do="myReading">
           <FileText size={21} />
           <span>
-            我的完整分析<small>本机私人版 · 查看全部主题和两种时辰</small>
+            我的完整分析
+            <small>
+              {document.body.classList.contains("hasAccount")
+                ? "账号读本 · 查看完整个人分析"
+                : "本机私人版 · 查看全部主题和两种时辰"}
+            </small>
           </span>
           <ChevronRight size={20} />
         </button>

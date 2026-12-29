@@ -37,12 +37,15 @@ if (require.main === module) {
   const base = path.resolve(env.DATA_DIR || "./.private-data");
   fs.mkdirSync(base, { recursive: true, mode: 0o700 });
   let send;
-  if (env.GMAIL_USER && env.GMAIL_APP_PASSWORD && !preview) {
+  const sender = require("./mailer.cjs").sender(env);
+  if (sender && !preview) {
     const mail = require("nodemailer").createTransport({
-      service: "gmail",
+      host: sender.host,
+      port: sender.port,
+      secure: true,
       auth: {
-        user: env.GMAIL_USER,
-        pass: env.GMAIL_APP_PASSWORD.replace(/\s/g, ""),
+        user: sender.user,
+        pass: sender.pass,
       },
       connectionTimeout: 12000,
       socketTimeout: 20000,
@@ -51,7 +54,7 @@ if (require.main === module) {
     });
     send = (email, code) =>
       mail.sendMail({
-        from: { name: "兔不乖·知间", address: env.GMAIL_USER },
+        from: { name: "兔不乖·知间", address: sender.user },
         to: email,
         subject: "兔不乖·知间登录验证码",
         text:

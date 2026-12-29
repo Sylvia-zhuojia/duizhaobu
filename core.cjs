@@ -119,6 +119,12 @@ function handler({
           email: account,
           preview,
           enabled: !!send || preview,
+          hasBook:
+            !!account &&
+            !preview &&
+            !!q(
+              "SELECT 1 FROM items WHERE account=? AND kind='library' AND id='interactive-editions-v1'",
+            ).get(account),
         });
       if (act === "code" || act === "login") {
         const email = String(body.email || "")
@@ -135,7 +141,8 @@ function handler({
         q("DELETE FROM otp WHERE expiry<=?").run(now());
         rate("auth:" + req.socket.remoteAddress, 100, 600000);
         if (act === "code") {
-          if (!preview && !send) fail(503, "管理员尚未配置 Gmail 发信。");
+          if (!preview && !send)
+            fail(503, "邮箱登录暂未开放，仍可使用访客模式。");
           rate("code:" + email, 1, 60000);
           rate("hour:" + email, 6, 3600000);
           rate("total", 80, 3600000);
@@ -151,7 +158,7 @@ function handler({
               await send(email, code);
             } catch {
               q("DELETE FROM otp WHERE email=? AND code=?").run(email, sum);
-              fail(502, "邮件发送失败，请检查 Gmail 发信设置，稍后重试。");
+              fail(502, "邮件发送失败，请稍后重试或联系管理员。");
             }
           return reply(200, preview ? { previewCode: code } : { sent: true });
         }

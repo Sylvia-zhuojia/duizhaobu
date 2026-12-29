@@ -2,68 +2,28 @@
 // The launcher has only a relative link. No edition data is written to site/.
 const fs = require("node:fs");
 const path = require("node:path");
-const { analyze } = require("./astro-dialogue/scripts/cross.cjs");
 function inject(html, extra) {
   const marker = "<script>const DB={";
   if (!html.includes(marker)) throw Error("工作台文件版本不匹配");
   const data = JSON.stringify(extra).replaceAll("<", "\\u003c");
   return html.replace(marker, () => marker + data.slice(1, -1) + ",");
 }
-function localCopies(html, editions, href) {
-  if (!Array.isArray(editions) || !editions.length) throw Error("先选择记录");
-  for (const { title, record, profile, dateReading, pairStudy } of editions) {
-    if (pairStudy) {
-      const { find, types } = require("./pair-view");
-      const people = editions
-        .filter(
-          (e) =>
-            e.profile &&
-            pairStudy.people.some((p) => p.bio.id === e.profile.id),
-        )
-        .map((e) => require("./profiles").toPerson(e.profile));
-      if (
-        !Object.hasOwn(types, pairStudy.relation) ||
-        !find(
-          {
-            joined: true,
-            joint_consent: true,
-            relation: pairStudy.relation,
-            people,
-          },
-          [{ pairStudy }],
-        )
-      )
-        throw Error("请核对合盘双方的档案、关系和共同许可");
-    }
-    if (
-      !title ||
-      record.mode !== "person" ||
-      record.scene !== "全部" ||
-      record.people.length !== 1 ||
-      record.demo ||
-      (record.other && (record.consent !== true || !profile)) ||
-      (profile &&
-        (!profile.id ||
-          profile.id !== record.people[0].bio?.id ||
-          profile.name !==
-            (record.other ? record.name : record.people[0].bio?.name) ||
-          profile.other !== Boolean(record.other) ||
-          JSON.stringify(profile.rows.map((r) => r.basis)) !==
-            JSON.stringify(record.people[0].rows.map((r) => r.basis)))) ||
-      (dateReading && (!dateReading.dateOnly || record.people[0].sky)) ||
-      !record.finished ||
-      !analyze(record).reading.sources
-    )
-      throw Error("只可放入本人或已获同意的完整单人记录");
+function localCopies(html, editions, href, accountUrl) {
+  require("./edition-check").validate(editions);
+  if (accountUrl) {
+    const url = new URL(accountUrl);
+    if (url.protocol !== "https:" || url.href !== url.origin + "/")
+      throw Error("账号入口必须为 HTTPS 站点根地址");
+    accountUrl = url.origin;
   }
   if (!href.startsWith("../") || !href.endsWith(".html"))
     throw Error("请使用相邻目录的相对路径");
   return {
-    personal: inject(html, { editions }).replace(
+    personal: inject(html, { editions, accountUrl }).replace(
       /<title>.*?<\/title>/,
       "<title>兔不乖·知间 ZHIJIAN · 本机私人版</title>",
     ),
-    launcher: inject(html, { personalHref: href }),
+    launcher: inject(html, { personalHref: href, accountUrl }),
   };
 }
 if (require.main === module) {
@@ -94,6 +54,7 @@ if (require.main === module) {
       .split(path.sep)
       .map(encodeURIComponent)
       .join("/"),
+    process.env.ZHIJIAN_ACCOUNT_URL,
   );
   for (const [file, content] of [
     [personal, copies.personal],

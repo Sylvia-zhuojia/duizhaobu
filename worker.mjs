@@ -3,14 +3,10 @@ import { connect } from "cloudflare:sockets";
 import { Buffer } from "node:buffer";
 import core from "./core.cjs";
 
-// Only the Gmail submission server may receive the deployment's mail credential.
+import mailer from "./mailer.cjs";
 async function sendCode(env, to, code) {
-  const from = env.GMAIL_USER;
-  if (!/^[\w.+-]+@gmail\.com$/i.test(from)) throw Error("sender");
-  const socket = connect(
-    { hostname: "smtp.gmail.com", port: 465 },
-    { secureTransport: "on" },
-  );
+  const { user: from, pass, host, port } = mailer.sender(env);
+  const socket = connect({ hostname: host, port }, { secureTransport: "on" });
   const writer = socket.writable.getWriter(),
     reader = socket.readable.getReader();
   const b64 = (s) => Buffer.from(s, "utf8").toString("base64");
@@ -34,11 +30,9 @@ async function sendCode(env, to, code) {
   try {
     await command(null, 220);
     await command("EHLO " + new URL(env.ORIGIN).hostname, 250);
-    await command(
-      "AUTH PLAIN " +
-        b64("\0" + from + "\0" + env.GMAIL_APP_PASSWORD.replace(/\s/g, "")),
-      235,
-    );
+    await command("AUTH LOGIN", 334);
+    await command(b64(from), 334);
+    await command(b64(pass), 235);
     await command("MAIL FROM:<" + from + ">", 250);
     await command("RCPT TO:<" + to + ">", 250);
     await command("DATA", 354);
@@ -87,7 +81,7 @@ export class AccountStore extends DurableObject {
         origin,
         secret: env.OTP_SECRET,
         send:
-          env.GMAIL_USER && env.GMAIL_APP_PASSWORD && env.OTP_SECRET
+          mailer.sender(env) && env.OTP_SECRET
             ? (to, c) => sendCode({ ...env, ORIGIN: origin }, to, c)
             : undefined,
       });

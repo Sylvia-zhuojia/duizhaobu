@@ -102,6 +102,23 @@ const pack = {
 };
 const fixture = '<title>工作台</title><script>const DB={"demo":true};</script>';
 const local = localCopies(fixture, [pack], "../local/dashboard.html");
+assert(!local.personal.includes("accountUrl"));
+const connected = localCopies(
+  fixture,
+  [pack],
+  "../local/dashboard.html",
+  "https://cloud.test/",
+);
+assert(connected.personal.includes('"accountUrl":"https://cloud.test"'));
+assert(!connected.launcher.includes(localSeed.name));
+for (const url of [
+  "http://cloud.test",
+  "https://cloud.test/?id=1",
+  "https://name@cloud.test",
+])
+  assert.throws(() =>
+    localCopies(fixture, [pack], "../local/dashboard.html", url),
+  );
 assert(!local.launcher.includes("本地专属验证"));
 assert(!local.launcher.includes(localSeed.name));
 assert(local.personal.includes("本地专属验证"));

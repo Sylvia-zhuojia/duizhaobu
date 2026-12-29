@@ -313,7 +313,13 @@ function page(k) {
     const bar = $("result").querySelector(".bar.tools .actions");
     if (bar) bar.prepend(controls);
     else $("result").prepend(controls);
-    if (ws.user && !isDemo && !d.other && d.people.length === 1)
+    if (
+      ws.user &&
+      !isDemo &&
+      !d.other &&
+      d.people.length === 1 &&
+      !currentEdition()
+    )
       storeReport(controls);
   }
 
@@ -923,7 +929,7 @@ function personalBook(o, all = false) {
         : tabs.indexOf("交叉验证");
   const multiple = DB.editions?.some((v) => v.profile);
   const switcher = active
-    ? `<div class="editionSwitch"><div><b>${multiple ? "切换个人报告" : "我的完整分析"}</b><small>私人文件 · 仅限本机使用${multiple ? " · 与人物库分开保存" : ""}</small></div><div class="editionChoices">${DB.editions.map((v, i) => `<button type="button" data-do="clock-${i}" aria-pressed="${i === active.index}">${esc(multiple ? (v.displayName || v.record.name) + " · " + v.title : v.title)}</button>`).join("")}</div></div>`
+    ? `<div class="editionSwitch"><div><b>${multiple ? "切换个人报告" : "我的完整分析"}</b><small>${ws.user ? "账号专属读本" : "私人文件 · 仅限本机使用"}${multiple ? " · 与人物库分开保存" : ""}</small></div><div class="editionChoices">${DB.editions.map((v, i) => `<button type="button" data-do="clock-${i}" aria-pressed="${i === active.index}">${esc(multiple ? (v.displayName || v.record.name) + " · " + v.title : v.title)}</button>`).join("")}</div></div>`
     : "";
   blocks.at(-1)[1] +=
     feedback.renderReview(o.claims, esc) +
@@ -1774,7 +1780,7 @@ async function storeReport(container) {
       el.textContent = "有更改尚未同步";
       return;
     }
-    if (d.joined && ws.user) dirty = false;
+    if (ws.user && (d.joined || !libraryReturn)) dirty = false;
     el.textContent = "已同步";
   } catch (e) {
     el.textContent = "未同步";
@@ -1782,7 +1788,17 @@ async function storeReport(container) {
   }
 }
 async function go(k) {
-  if (k === "account") return ws.account(openRecord);
+  if (k === "account") {
+    if (
+      !ws.user &&
+      dirty &&
+      !(await verify(
+        "登录成功后会重新载入工作台。未保存的输入会丢失，继续登录吗？",
+      ))
+    )
+      return;
+    return ws.account(openRecord);
+  }
   if (k === "storeReport") {
     if (
       (d.other || d.people.length > 1) &&
@@ -2892,6 +2908,6 @@ ws.init().then(() => {
       const n = DB.editions?.findIndex((e) => e.pairStudy);
       if (n >= 0 && $("seats")) go("preset-" + n);
     });
-  } else if (DB.editions?.length) openEdition(0);
+  } else if (DB.editions?.length && !ws.user) openEdition(0);
   else page("home");
 });

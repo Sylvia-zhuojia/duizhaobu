@@ -151,6 +151,7 @@ module.exports = {
   connect(store) {
     remote = store;
   },
+  localPeople: list,
   list: () => (remote ? remote.list() : list()),
   remove: (id) => (remote ? remote.remove(id) : remove(id)),
   write: (items) => (remote ? remote.write(items) : write(items)),

@@ -160,7 +160,7 @@ function addNotes(o, pack) {
   const a = o.reading;
   const before = markdown(a);
   // A curated date-only edition carries its own explanations and range tables.
-  // It lives in the private build, never in imported records or the public demo.
+  // Only the private build or an approved account collection supplies these notes.
   if (pack.dateReading) {
     if (
       pack.record.people[0].sky ||
