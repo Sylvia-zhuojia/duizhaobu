@@ -63,15 +63,17 @@ export const Bookplate = memo(function Bookplate({ type }: { type: number }) {
         <g className="luminary">
           {type === 0 && (
             <g transform="translate(64 72)">
-              {each(52, (i) => (
-                <path
-                  transform={`rotate(${(i * 360) / 52})`}
-                  d={i % 2 ? "M0 -28v-7" : "M0 -28v-16"}
-                  stroke={deep}
-                  opacity=".77"
-                  strokeWidth={i % 2 ? 1 : 0.72}
-                />
-              ))}
+              <g className="sunRays">
+                {each(52, (i) => (
+                  <path
+                    transform={`rotate(${(i * 360) / 52})`}
+                    d={i % 2 ? "M0 -28v-7" : "M0 -28v-16"}
+                    stroke={deep}
+                    opacity=".77"
+                    strokeWidth={i % 2 ? 1 : 0.72}
+                  />
+                ))}
+              </g>
               <circle r="26" fill="#ffefae" stroke={ink} />
               <circle r="22" fill={`url(#${id}glow)`} />
               {each(8, (i) => (
@@ -104,7 +106,7 @@ export const Bookplate = memo(function Bookplate({ type }: { type: number }) {
                 stroke="#dcad7e"
                 strokeWidth=".7"
               />
-              {twinkle(81, 58, 11, "#fffadd")}
+              <g className="moonSpark">{twinkle(81, 58, 11, "#fffadd")}</g>
               {twinkle(94, 44, 4, "white")}
             </>
           )}
@@ -121,20 +123,22 @@ export const Bookplate = memo(function Bookplate({ type }: { type: number }) {
               />
               {[-1, 1].map((k) => (
                 <g key={k} transform={`translate(${k * 17} 0)`}>
-                  <circle
-                    r="23"
-                    fill={k < 0 ? "#fff4c7" : "#d77e83"}
-                    opacity=".81"
-                    stroke={deep}
-                  />
-                  {each(5, (i) => (
+                  <g className={k < 0 ? "twinLeft" : "twinRight"}>
                     <circle
-                      r={20 - 2 * i}
-                      stroke="#fff7d4"
-                      opacity=".8"
-                      strokeWidth=".75"
+                      r="23"
+                      fill={k < 0 ? "#fff4c7" : "#d77e83"}
+                      opacity=".81"
+                      stroke={deep}
                     />
-                  ))}
+                    {each(5, (i) => (
+                      <circle
+                        r={20 - 2 * i}
+                        stroke="#fff7d4"
+                        opacity=".8"
+                        strokeWidth=".75"
+                      />
+                    ))}
+                  </g>
                 </g>
               ))}
               <path
@@ -142,7 +146,7 @@ export const Bookplate = memo(function Bookplate({ type }: { type: number }) {
                 stroke={deep}
                 strokeWidth=".9"
               />
-              {twinkle(0, 0, 10, "#fffcf5")}
+              <g className="twinSpark">{twinkle(0, 0, 10, "#fffcf5")}</g>
               <circle cx="-46" cy="10" r="3" fill={deep} />
               <circle cx="40" cy="-13" r="3" fill={light} />
             </g>
@@ -156,19 +160,21 @@ export const Bookplate = memo(function Bookplate({ type }: { type: number }) {
                 strokeDasharray="1 3"
                 strokeWidth="4"
               />
-              {each(8, (i) => (
-                <g
-                  transform={`rotate(${i * 45 + 20}) scale(${i % 2 ? 0.57 : 1})`}
-                >
-                  <path d="M0 -43L-6 -6L0 0Z" fill={deep} />
-                  <path
-                    d="M0 -43L6 -6L0 0Z"
-                    fill="#fff8d5"
-                    stroke={deep}
-                    strokeWidth=".67"
-                  />
-                </g>
-              ))}
+              <g className="compassNeedle">
+                {each(8, (i) => (
+                  <g
+                    transform={`rotate(${i * 45 + 20}) scale(${i % 2 ? 0.57 : 1})`}
+                  >
+                    <path d="M0 -43L-6 -6L0 0Z" fill={deep} />
+                    <path
+                      d="M0 -43L6 -6L0 0Z"
+                      fill="#fff8d5"
+                      stroke={deep}
+                      strokeWidth=".67"
+                    />
+                  </g>
+                ))}
+              </g>
               <circle r="6" fill={light} stroke={deep} />
               <circle r="2" fill={deep} />
             </g>
@@ -187,13 +193,15 @@ export const Bookplate = memo(function Bookplate({ type }: { type: number }) {
           opacity=".55"
         />
         <path d="M0 112H128V146H0Z" fill={haze} />
-        {each(28, (i) => (
-          <path
-            d={`M${(i * 71) % 101} ${114 + i}h${(i % 6) * 6 + 12}`}
-            stroke={i % 2 ? ink : light}
-            strokeWidth=".7"
-          />
-        ))}
+        <g className="inlet">
+          {each(28, (i) => (
+            <path
+              d={`M${(i * 71) % 101} ${114 + i}h${(i % 6) * 6 + 12}`}
+              stroke={i % 2 ? ink : light}
+              strokeWidth=".7"
+            />
+          ))}
+        </g>
         <path
           d="M0 102Q13 109 43 117L26 119L51 122L16 127L89 145H0ZM128 104L85 116L99 117L92 120L127 117ZM128 119L74 132L88 132L55 148H128Z"
           fill={ink}

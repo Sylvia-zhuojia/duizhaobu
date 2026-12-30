@@ -244,6 +244,15 @@ assert.equal(reduced.sections.at(-1).chart.ps.length, 5);
 const htmlCharts = standalone(charts, "合成示例", "");
 for (const [, target] of htmlCharts.matchAll(/href="#(atlas-[^"]+)"/g))
   assert(htmlCharts.includes('id="' + target + '"'), target);
+// Highlighted lines must use exactly the same endpoints as the calculated chart.
+assert.deepEqual(
+  Array.from(htmlCharts.matchAll(/data-points="(\d+) (\d+)"/g), (m) => [
+    +m[1],
+    +m[2],
+  ]),
+  west.chart.arcs.map(({ i, j }) => [i, j]),
+);
+assert.equal((htmlCharts.match(/class="houseBand"/g) || []).length, 12);
 const editedClaim = revise(charts).claims.find(
   (v) => v.anchor === "#atlas-west-p2",
 );

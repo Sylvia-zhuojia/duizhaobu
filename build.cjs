@@ -69,6 +69,7 @@ fs.writeFileSync(
         read("pair-score.css") +
         read("relation-ui.css") +
         read("dawn.css") +
+        read("interaction.css") +
         "</style>",
     ) +
     "<script>const DB=" +

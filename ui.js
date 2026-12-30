@@ -171,7 +171,7 @@ const colors = { 职场: 0, 恋爱: 1, 个人: 2, 未来: 3, 家庭: 3 },
     未来: "compass",
     家庭: "home",
   };
-async function home() {
+async function home(refreshRoster = true) {
   const topics = groups[rotation].map((id) => ({
     id,
     label: entries[id][1],
@@ -199,6 +199,7 @@ async function home() {
         : "",
     });
   paint();
+  if (!refreshRoster) return;
   try {
     await fetchRoster();
     if (screen === "home") paint();
@@ -1058,6 +1059,7 @@ function personalBook(o, all = false) {
   target.className = "wrap page";
   target.innerHTML = `<div class="bar tools">${crumb("home", "回工作台")}<div class="actions">${btn("switch", "切换人物", "user", "link")}<div id="readingTools"></div></div></div>${isAll() ? "" : btn("all", "查看全部分析", "spark", "btn soft space")}${switcher}${bookView.render(o, title, blocks, true)}
  <div class="bar submitrow"><div class="actions">${btn("editor", "补充资料", "plus", "link")}${btn("copy", "复制给 Skill", "copy", "link")}</div><div class="actions">${btn("save", "保存记录", "save", "btn sm") + btn("export", "导出 Markdown", "file", "btn sm")}${btn("bookDownload", "下载可打印报告", "save", "btn main")}</div></div>`;
+  require("./atlas-focus").bindAtlas(target);
   kit.readingTools($("readingTools"), !!activeProfile);
   const track = bookView.trackChapters(target);
   const selectTab = (i) => {
@@ -2055,7 +2057,7 @@ async function go(k) {
   }
   if (k === "rotate") {
     rotation = (rotation + 1) % groups.length;
-    return home();
+    return home(false);
   }
   if (k === "detach") {
     if (d.people.length !== 1) return msg("请先在双人对照里移除 B。");
@@ -2303,6 +2305,8 @@ async function go(k) {
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-do]");
   if (!b) return;
+  if (b.classList.contains("zjWay"))
+    return kit.enterWay(b, () => go(b.dataset.do));
   if (!["keep", "storeReport", "merge"].includes(b.dataset.do))
     return go(b.dataset.do);
   if (b.getAttribute("aria-busy") === "true") return;

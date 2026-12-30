@@ -41,13 +41,13 @@ function wheel({ points, arcs, asc, houses }) {
     },
   );
   return `<svg class="atlasWheel" viewBox="0 0 420 420" role="group" aria-label="本命星盘，选择星体或宫位可读解读"><circle cx="210" cy="210" r="203" fill="white" stroke="#e9dce2"/><circle cx="210" cy="210" r="183" stroke="#f7e9ef" stroke-width="28" fill="none"/>
- ${join(houses, ({ s, h }) => `<a href="#atlas-west-h${h}">${line(xy(s * 30, 82), xy(s * 30, 197), "#e9dce2")}${label(r(s * 30 + 15, 183), signs[s], ["#af4c52", "#866026", "#457573", "#5269a1"][s % 4], 13)}${label(r(s * 30 + 15, 93), h, "#74667b", 12)}</a>`)}
+ ${join(houses, ({ s, h }) => `<a href="#atlas-west-h${h}"><path d="M${xy(s * 30, 182)} A182 182 0 0 0 ${xy((s + 1) * 30, 182)}" stroke="transparent" stroke-width="26" fill="none" class="houseBand"/>${line(xy(s * 30, 82), xy(s * 30, 197), "#e9dce2")}${label(r(s * 30 + 15, 183), signs[s], ["#af4c52", "#866026", "#457573", "#5269a1"][s % 4], 13)}${label(r(s * 30 + 15, 93), h, "#74667b", 12)}</a>`)}
  ${join(
    Array.from({ length: 120 }, (_, i) => i * 3),
    (a) => line(xy(a, 160), xy(a, a % 30 ? 164 : 169), "#cba5b3"),
  )}
  <circle cx="210" cy="210" r="81" fill="#fffafb" stroke="#eadfe6"/>
- ${join(arcs, ({ i, j, target }) => line(xy(pos(i), 81), xy(pos(j), 81), target === 90 || target === 180 ? "#cf687a" : "#6f9eac", 1.35))}
+ ${join(arcs, ({ i, j, target }) => `<g data-points="${i} ${j}">${line(xy(pos(i), 81), xy(pos(j), 81), target === 90 || target === 180 ? "#cf687a" : "#6f9eac", 1.35)}</g>`)}
  ${join(
    points.filter((t) => Number.isFinite(t.n)),
    ({ n }) => line(xy(n, 81), xy(n, 103), "#a498ae", 0.8),

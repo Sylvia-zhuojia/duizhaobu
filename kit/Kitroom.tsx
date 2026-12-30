@@ -612,6 +612,40 @@ function Samples() {
     </Popover.Root>
   );
 }
+// An illustration moves into the matching heading only after navigation succeeds.
+export async function enterWay(
+  from: HTMLButtonElement,
+  navigate: () => Promise<void>,
+) {
+  const svg = from.querySelector("svg.bookplate");
+  const source = motionOK() ? svg?.getBoundingClientRect() : null;
+  await navigate();
+  if (!source?.width || !motionOK() || from.offsetWidth) return;
+  requestAnimationFrame(() => {
+    const dest = document.querySelector<HTMLElement>(
+      "main>section:not([hidden]) .windowMark",
+    );
+    if (!dest?.offsetWidth || !dest.animate || !motionOK()) return;
+    const end = dest.getBoundingClientRect();
+    if (end.top < 0 || end.bottom > innerHeight) return;
+    const dx = source.left + source.width / 2 - end.left - end.width / 2;
+    const dy = source.top + source.height / 2 - end.top - end.height / 2;
+    const distance = Math.hypot(dx, dy);
+    if (distance < 12) return;
+    const fraction = Math.min(1, 320 / distance);
+    dest.animate(
+      [
+        {
+          opacity: fraction === 1 ? 0.94 : 0.24,
+          transform: `translate(${dx * fraction}px,${dy * fraction}px) scale(${Math.min(1.55, source.width / end.width)})`,
+        },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: 280, easing: "cubic-bezier(.2,.78,.24,1)" },
+    );
+  });
+}
+
 function PromptDesk({ data }: { data: HomeData }) {
   const [draft, write] = useState("");
   const [previous, remember] = useState<string | null>(null);
@@ -621,9 +655,19 @@ function PromptDesk({ data }: { data: HomeData }) {
     filter === "精选"
       ? data.topics
       : data.questions.filter((x) => x.label === filter);
-  const fill = (text: string) => {
-    remember(draft || null);
+  const replaceDraft = (text: string) => {
     write(text);
+    const area = input.current;
+    if (area?.animate && motionOK()) {
+      area.getAnimations().forEach((a) => a.cancel());
+      area.animate(
+        [
+          { transform: "translateY(5px)", opacity: 0.26 },
+          { transform: "none", opacity: 1 },
+        ],
+        { duration: 185, easing: "cubic-bezier(.2,.78,.24,1)" },
+      );
+    }
     input.current?.focus({ preventScroll: true });
     if (input.current && input.current.getBoundingClientRect().top < 110)
       input.current.scrollIntoView({ block: "center" });
@@ -635,7 +679,7 @@ function PromptDesk({ data }: { data: HomeData }) {
         {previous !== null ? (
           <button
             onClick={() => {
-              write(previous);
+              replaceDraft(previous);
               remember(null);
               input.current?.focus();
             }}
@@ -644,7 +688,7 @@ function PromptDesk({ data }: { data: HomeData }) {
           </button>
         ) : filter === "精选" ? (
           <button data-do="rotate">
-            <RefreshCw size={14} />
+            <RefreshCw key={choices[0]?.id} size={14} />
             换一组
           </button>
         ) : (
@@ -666,7 +710,10 @@ function PromptDesk({ data }: { data: HomeData }) {
           maxLength={1200}
           placeholder="最近有什么事，让你拿不定主意？"
           value={draft}
-          onChange={(e) => write(e.target.value)}
+          onChange={(e) => {
+            remember(null);
+            write(e.target.value);
+          }}
           onKeyDown={(e) => {
             if (
               !e.nativeEvent.isComposing &&
@@ -701,11 +748,20 @@ function PromptDesk({ data }: { data: HomeData }) {
             </Tabs.Trigger>
           ))}
         </Tabs.List>
-        <Tabs.Content value={filter} className="promptList" key={filter}>
+        <Tabs.Content
+          value={filter}
+          className="promptList"
+          key={filter + "-" + choices[0]?.id}
+        >
           {choices.map(({ text, id }) => (
             <button
               key={id}
-              onClick={() => fill(text)}
+              onClick={() => {
+                if (draft !== text) {
+                  remember(draft || null);
+                  replaceDraft(text);
+                } else input.current?.focus();
+              }}
               aria-pressed={draft === text}
             >
               <span>{text}</span>
@@ -723,13 +779,49 @@ function PromptDesk({ data }: { data: HomeData }) {
 }
 function Dashboard({ data }: { data: HomeData }) {
   const { people, resume } = data;
+  const panorama = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const hero = panorama.current;
+    if (!hero || !motionOK()) return;
+    hero.classList.add("daybreak");
+    const done = () => hero.classList.remove("daybreak");
+    const timeout = setTimeout(done, 1400);
+    document.addEventListener("keydown", done, { once: true });
+    return () => {
+      clearTimeout(timeout);
+      document.removeEventListener("keydown", done);
+    };
+  }, []);
   const logged = document.body.classList.contains("hasAccount");
 
   const read = data.personal || data.personalHref;
   const label = read ? "我的完整分析" : "开始个人分析";
   return (
     <>
-      <section className="zjSky">
+      <section
+        className="zjSky"
+        ref={panorama}
+        onPointerMove={(e) => {
+          if (e.pointerType !== "mouse" || !motionOK()) return;
+          const host = e.currentTarget,
+            rect = host.getBoundingClientRect();
+          if (rect.width < 680) return;
+          const dx = (e.clientX - rect.left) / rect.width - 0.5,
+            dy = (e.clientY - rect.top) / rect.height - 0.5;
+          const field = host.querySelector<SVGGElement>(".starField");
+          const beads = host.querySelector<SVGGElement>(".skyBeads");
+          const dial = host.querySelector<SVGGElement>(".skyDial");
+          if (field)
+            field.style.transform = `translate(${dx * 24}px,${dy * 11}px)`;
+          if (beads) beads.style.transform = `rotate(${dx * 40 + dy * 12}deg)`;
+          if (dial) dial.style.transform = `rotate(${dx * -13}deg)`;
+        }}
+        onPointerLeave={(e) =>
+          e.currentTarget
+            .querySelectorAll<SVGGElement>(".starField,.skyBeads,.skyDial")
+            .forEach((el) => el.style.removeProperty("transform"))
+        }
+      >
         <Firmament />
         <div className="zjIntro">
           <div className="zjOverline">

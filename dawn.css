@@ -1334,9 +1334,6 @@ body:has(#home:not([hidden])) {
 .zjWay:is(:hover, :focus-visible) .bookplate {
   transform: translateY(-3px);
 }
-.zjWay:is(:hover, :focus-visible) .luminary {
-  transform: rotate(14deg) scale(1.06);
-}
 .zjWay > span {
   display: flex;
   flex-direction: column;
@@ -1565,9 +1562,6 @@ body:has(#home:not([hidden])) {
   color: var(--primary);
   border-bottom-color: currentColor;
   font-weight: 600;
-}
-.promptList {
-  animation: openDialog 0.2s ease-out;
 }
 .promptList button {
   display: flex;
