@@ -53,6 +53,28 @@ function hint(key, n) {
     ? n[0] + "（" + roles(key)[0] + "） → " + n[1] + "（" + roles(key)[1] + "）"
     : n.join(" 与 ") + " · " + kinds[key][0];
 }
+// Describe what changes in the report before the user commits to a role.
+const perspectives = {
+  恋爱: "看看彼此怎样表达在意、回应分歧，以及对承诺的期待。",
+  领导: "看下属怎样确认优先级、争取支持，领导怎样把要求讲清楚。",
+  同事: "梳理分工、交接和贡献归属，减少重复劳动。",
+  父母: "从子女的角度看，怎样回应关心，同时保留自己的决定权。",
+  下属: "看领导怎样授权和反馈，让下属知道哪些事可以自己决定。",
+  子女: "从家长的角度看，怎样倾听孩子、约定规则和放手。",
+  朋友: "看看两人期待的联系频率，以及怎样开口求助和拒绝。",
+  家庭: "梳理家人之间的责任、照护分工和彼此的界限。",
+  职场: "聚焦合作条件、交付标准和临时变更时的沟通。",
+};
+function preview(key, n) {
+  if (!key) return "选好关系后，这里会显示本次解读的重点。";
+  return (
+    "<b>" +
+    esc(hint(key, n)) +
+    "</b><span>" +
+    esc(perspectives[key]) +
+    "</span>"
+  );
+}
 function choices(name, sel) {
   return Object.entries(kinds)
     .map(
@@ -133,8 +155,8 @@ function edit({ d, profiles, kit, first, demo, submit, add }) {
   function draw() {
     dialog.innerHTML = `<div class="rdBar"><h2>更换人物或关系</h2><button type="button" class="crumb" aria-label="关闭" data-e="cancel">${icon("close")}</button></div>
    <div class="rdNames">${names(namesOf(selected), rel, "data-e", !demo)}</div>
-   <h3>B 是 A 的谁</h3><div class="rdRelations">${choices("rdPick", rel)}</div>
-   <div class="rdTip" role="status">${esc(hint(rel, namesOf(selected)))}<br>${demo ? "示例只使用虚构人物，可交换视角或切换关系。" : "新组合不沿用本次经历和评分。已保存的记录不变。"}</div>
+   <h3>${esc(selected[1].name)} 是 ${esc(selected[0].name)} 的谁？</h3><div class="rdRelations">${choices("rdPick", rel)}</div>
+   <div class="rdTip" role="status"><div class="pairFocus">${preview(rel, namesOf(selected))}</div>${demo ? "示例只使用虚构人物，可交换视角或切换关系。" : "新组合不沿用本次经历和评分。已保存的记录不变。"}</div>
    <div class="rdBar">${demo ? "" : '<label class="consent"><input id="rdAllow" type="checkbox">双方同意本次合盘</label>'}<div class="actions"><button type="button" class="btn" data-e="cancel">取消</button><button type="button" class="btn main" data-e="apply" disabled>重新分析</button></div></div>`;
     sync();
   }
@@ -181,16 +203,19 @@ function edit({ d, profiles, kit, first, demo, submit, add }) {
     );
   }
   function swap() {
+    const finish = kit.exchange(el(".rdNames"), ".rdPerson");
     selected.reverse();
     rel = reverse(rel) || "";
     draw();
+    finish(el(".rdNames"));
+    el(".rdSwitch").focus({ preventScroll: true });
   }
   dialog.onchange = (e) => {
     if (e.target.name === "rdPick") {
       rel = e.target.value;
       if (!demo) el("#rdAllow").checked = false;
       el(".rdNames").innerHTML = names(namesOf(selected), rel, "data-e", !demo);
-      el(".rdTip").firstChild.textContent = hint(rel, namesOf(selected));
+      el(".pairFocus").innerHTML = preview(rel, namesOf(selected));
     }
     sync();
   };
@@ -201,9 +226,15 @@ function edit({ d, profiles, kit, first, demo, submit, add }) {
     if (k === "cancel") dialog.close();
     else if (k === "swap") swap();
     else if (k === "apply") {
+      if (b.disabled) return;
       const next = pairRecord(selected, rel, demo || el("#rdAllow").checked);
       if (demo) next.demo = true;
-      if (await submit(next)) dialog.close();
+      b.disabled = true;
+      try {
+        if (await submit(next)) dialog.close();
+      } finally {
+        if (dialog.open) sync();
+      }
     } else if (!demo) pick(+k);
   };
   draw();
@@ -267,6 +298,12 @@ function mount({ main, d, demo, study, r, kit, sections, editPair, onScore }) {
     ? `<div class="rdFactors"><div><small>已填写的习惯</small><b>A · ${esc(n[0])}</b><b>B · ${esc(n[1])}</b></div>${contrasts.map(([key, a, b, s]) => `<div><span>${key}</span><em>${a}</em><em>${b}</em></div>`).join("")}</div>`
     : "";
 
+  menu.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      menu.open = false;
+      menu.querySelector("summary").focus();
+    }
+  });
   menu.addEventListener("click", (e) => {
     if (e.target.closest("button")) menu.open = false;
   });
@@ -342,8 +379,10 @@ function mount({ main, d, demo, study, r, kit, sections, editPair, onScore }) {
   const panels = shell.querySelectorAll(".rdView"),
     tabHost = shell.querySelector("#rdTabs");
   const pick = (i) => {
+    const pinned = tabHost.getBoundingClientRect().top <= 1;
     panels.forEach((p, j) => (p.hidden = j !== i));
     if (i === 2) shell.querySelector(".psCard").open = true;
+    if (pinned) shell.scrollIntoView({ block: "start", behavior: "instant" });
   };
   kit.panels(
     tabHost,
@@ -353,10 +392,47 @@ function mount({ main, d, demo, study, r, kit, sections, editPair, onScore }) {
   );
   const go = (i) => {
     tabHost.querySelectorAll("[role=tab]")[i]?.focus({ preventScroll: true });
-    tabHost.scrollIntoView({ block: "start" });
+    shell.scrollIntoView({ block: "start", behavior: "instant" });
   };
   const view = shell.querySelector('[data-page="1"]');
   map.bind(view);
+  const topics = [...view.querySelectorAll(".duChoices button")];
+  if (topics.length) {
+    const pager = document.createElement("div");
+    pager.className = "casePager";
+    pager.setAttribute("role", "group");
+    pager.setAttribute("aria-label", "切换相处场景");
+    view.querySelector(".duLens").append(pager);
+    const mark = (i) => {
+      const last = i === topics.length - 1;
+      pager.innerHTML = `<button data-shift="-1">${icon("back", 16)}${i ? esc(cards[i - 1].tag) : "概览"}</button>
+      <small aria-live="polite">${i + 1} / ${topics.length}</small>
+      <button data-shift="1">${last ? "相处评分" : esc(cards[i + 1].tag)}${icon("arrow", 16)}</button>`;
+      pager
+        .querySelector("button")
+        .setAttribute(
+          "aria-label",
+          i ? "上一篇 · " + cards[i - 1].tag : "回到关系概览",
+        );
+      pager.lastElementChild.setAttribute(
+        "aria-label",
+        last ? "查看相处评分" : "下一篇 · " + cards[i + 1].tag,
+      );
+    };
+    topics.forEach((b, i) => b.addEventListener("click", () => mark(i)));
+    mark(0);
+    pager.onclick = (e) => {
+      const target = e.target.closest("[data-shift]");
+      if (!target) return;
+      const i =
+        topics.findIndex((b) => b.getAttribute("aria-pressed") === "true") +
+        Number(target.dataset.shift);
+      if (i < 0 || i >= topics.length) return go(i < 0 ? 0 : 2);
+      topics[i].click();
+      topics[i].focus({ preventScroll: true });
+      view.scrollIntoView({ block: "start", behavior: "instant" });
+    };
+  }
   shell.onclick = (e) => {
     menu.open = false;
     const b = e.target.closest("button");
@@ -387,6 +463,9 @@ module.exports = {
   edit,
   pairRecord,
   choices,
+  preview,
+  roles,
+  perspectives,
   hint,
   scene,
   reverse,

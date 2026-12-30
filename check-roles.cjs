@@ -13,6 +13,26 @@ const expected = {
   职场: null,
 };
 const labels = ["甲", "乙"];
+const chooser = require("./relation-ui");
+assert.deepEqual(
+  Object.keys(chooser.perspectives).sort(),
+  Object.keys(chooser.kinds).sort(),
+);
+for (const relation of Object.keys(chooser.kinds)) {
+  assert.equal(chooser.reverse(chooser.reverse(relation)), relation);
+  assert.deepEqual(
+    chooser.roles(chooser.reverse(relation)),
+    chooser.roles(relation).slice().reverse(),
+  );
+  const prompt = chooser.preview(relation, ["<甲>", "乙"]);
+  assert(prompt.includes(chooser.perspectives[relation]));
+  assert(!prompt.includes("<甲>") && prompt.includes("&lt;甲&gt;"));
+  assert.equal(
+    (chooser.choices("role", relation).match(/ checked/g) || []).length,
+    1,
+  );
+}
+assert(!chooser.preview("", labels).includes("undefined"));
 const titles = new Set(),
   scenarios = new Set();
 assert.deepEqual(Object.keys(guides).sort(), Object.keys(expected).sort());

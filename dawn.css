@@ -344,10 +344,273 @@ main #home {
   text-decoration: underline;
 }
 /* Selection, switching, and the shared reading surface */
-#people .combine {
-  background: linear-gradient(124deg, #edf1fe, #fff 55%, #faf4ef);
+#people .combine[hidden] {
+  display: none;
+}
+#people .combine:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(565px, 1.12fr);
   border-color: var(--line);
-  padding: 22px 28px;
+  background: #fff;
+  border-radius: 26px;
+  padding: 0;
+  overflow: hidden;
+}
+#people .pairStage {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  padding: 26px clamp(18px, 2vw, 32px);
+  background:
+    radial-gradient(ellipse at 5% 40%, #fce7db 0%, transparent 52%),
+    radial-gradient(ellipse at 100% 60%, #d8dcfb 0%, transparent 55%),
+    linear-gradient(160deg, #fffaf4, #f6f5fc 60%, #ebeffd);
+}
+#pairSteps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+#pairSteps li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 13px;
+  color: #697289;
+}
+#pairSteps li:not(:last-child) {
+  flex: 1;
+}
+#pairSteps li:not(:last-child)::after {
+  content: "";
+  flex: 1;
+  margin: 0 10px 0 4px;
+  height: 1px;
+  background: #cad0df;
+}
+#pairSteps li i {
+  font: 600 13px/1 system-ui;
+  display: grid;
+  place-items: center;
+  background: #ffffffa6;
+  color: #606b82;
+  border: 1px solid #c5ccdc;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+}
+#pairSteps li[aria-current="step"],
+#pairSteps li.done {
+  color: var(--primary);
+  font-weight: 600;
+}
+#pairSteps li.done i {
+  color: white;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+#pairSteps li[aria-current="step"] i {
+  color: var(--primary);
+  border-color: currentColor;
+  box-shadow: 0 0 0 4px #4059ad0c;
+}
+.pairSettings {
+  padding: 26px clamp(18px, 2vw, 32px);
+  min-width: 0;
+}
+#people #relationLabel {
+  font: 700 21px/1.45 var(--display);
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+#people .pairGo {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  gap: 12px;
+  margin: 0;
+}
+#people .pairGo .consent {
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  margin: 0;
+}
+#people .pairGo input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  margin: 0;
+}
+#pairHint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--dim);
+}
+#people .pairGo .btn {
+  min-height: 46px;
+  padding: 10px 18px;
+  font-size: 15px;
+}
+#people .pairGo .btn:disabled {
+  background: #e8edf7;
+  color: #53627e;
+  opacity: 1;
+  box-shadow: none;
+}
+#people.noRoster :is(.rosterTools, #vlist, #moreCards) {
+  display: none;
+}
+#people.noRoster .combine ~ p {
+  text-align: center;
+}
+.pairFocus span,
+.pairFocus b {
+  display: block;
+}
+.pairFocus b {
+  font-weight: 650;
+  margin-bottom: 3px;
+}
+#people #pairDirection {
+  background: #ffffff9c;
+  border: 1px solid #ffffffba;
+  box-shadow: 0 3px 18px #49547705;
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--dim);
+  font-size: 14px;
+  min-height: 99px;
+}
+#pairDirection b {
+  color: var(--ink);
+  font-size: 16px;
+}
+.presetActions:has(button:not([hidden])) {
+  text-align: center;
+  margin-bottom: 8px;
+}
+#people .lineJoin {
+  position: relative;
+  isolation: isolate;
+  min-height: 190px;
+}
+.orbitLines {
+  position: absolute;
+  z-index: -1;
+  left: -4%;
+  width: 108%;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.72;
+  pointer-events: none;
+}
+#people #seats {
+  width: 100%;
+  gap: 8px;
+  justify-content: center;
+}
+.pairSeat {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+#people #seats .seat {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  align-items: center;
+  border: 1px solid #ffffffc7;
+  background: #ffffffc7;
+  min-height: 158px;
+  padding: 15px 6px 11px;
+  width: 100%;
+  gap: 7px;
+  box-shadow:
+    0 7px 22px #5b42640d,
+    inset 0 0 0 3px #ffffff9c;
+  border-radius: 46% 46% 19px 19px/41% 41% 19px 19px;
+}
+#people #seats .seat:hover {
+  border-color: #8d9ed7;
+  background: white;
+}
+#people #seats .seat .avatar {
+  background: #fbe4da;
+  color: #a45338;
+  width: 52px;
+  height: 52px;
+  font: 700 23px var(--display);
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 4px #f0d9cf;
+}
+#people #seats .pairSeat:last-child .avatar {
+  background: #e6e9ff;
+  color: #485eac;
+  box-shadow:
+    0 0 0 3px white,
+    0 0 0 4px #d9ddf8;
+}
+#seats .seat span:nth-child(2) {
+  width: 100%;
+  flex: none;
+}
+#seats .seat b {
+  font: 700 18px/1.5 var(--display);
+}
+#seats .seat small {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+#seats .seat .seatAction {
+  font-size: 12px;
+  color: var(--primary);
+  gap: 2px;
+  display: inline-flex;
+  align-items: center;
+}
+#seats .unseat {
+  position: absolute;
+  right: -5px;
+  top: 1px;
+  width: 34px;
+  height: 34px;
+  color: var(--dim);
+  border-radius: 50%;
+  background: #ffffffbf;
+  border: 1px solid white;
+}
+#seats .unseat:hover {
+  color: #a13b53;
+  background: white;
+}
+#seats .swap {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  box-shadow: 0 4px 15px #54457114;
+  border: 1px solid var(--line);
+  color: var(--primary);
+}
+#seats .swap:hover:not(:disabled) {
+  border-color: #a7b6dd;
+  transform: none;
+}
+#seats .swap:disabled {
+  background: #fff;
+  opacity: 0.66;
 }
 #people .heading,
 .heading {
@@ -359,52 +622,12 @@ main #home {
 #people .combine h2 {
   font-size: 17px;
 }
-#people .lineJoin {
-  margin: 13px 0 23px;
-}
-#seats .seat {
-  padding: 13px 18px;
-  border-color: #d5dcf1;
-  box-shadow: var(--shadow);
-}
-#seats .seat:hover,
-.rdNames button:not(:disabled):hover {
-  border-color: #849bda;
-  background: #fcfdff;
-}
-#seats .seatAction {
-  display: inline-flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 13px;
-  color: var(--primary);
-}
-#seats .swap {
-  flex: none;
-  box-shadow: var(--shadow);
-  border: 1px solid var(--line);
-  color: var(--primary);
-}
-#seats .swap:hover {
-  transform: rotate(180deg);
-}
-#seats .avatar,
 .zjView .avatar.tone0 {
   background: #e8edfd;
   color: #455d9e;
 }
-#seats .seat:last-child .avatar {
-  background: #fbede2;
-  color: #995332;
-}
-#people .combine:has(.pending) :is(#relationLabel, .pending, .bar:last-child) {
-  display: none;
-}
-#people .combine:has(.pending) .lineJoin {
-  margin-bottom: 0;
-}
 #relation {
-  margin: 10px 0 16px;
+  margin: 16px 0 18px;
   gap: 9px;
 }
 #relation label {
@@ -541,6 +764,24 @@ body .rdRelations input {
     padding: 27px 4%;
   }
 }
+@media (max-width: 1040px) {
+  #people .combine:not([hidden]) {
+    grid-template-columns: 100%;
+  }
+  .pairStage {
+    align-items: center;
+  }
+  #people :is(#pairSteps, .lineJoin) {
+    width: min(100%, 448px);
+    align-self: center;
+  }
+  #people .lineJoin {
+    margin-block: 17px;
+  }
+  #people #pairDirection {
+    min-height: 85px;
+  }
+}
 @media (max-width: 980px) {
   body header #top {
     flex-wrap: wrap;
@@ -647,31 +888,56 @@ body .rdRelations input {
     gap: 10px;
     height: 42px;
   }
-  #people .combine {
-    padding: 16px;
+  #people .pairSettings {
+    padding: 17px;
   }
-  #people .combine h2 {
-    font-size: 16px;
+  #people .pairStage {
+    padding: 20px 17px 15px;
   }
-  #people .lineJoin {
-    margin-bottom: 18px;
+  #people #relationLabel {
+    font-size: 18px;
   }
-  #seats .seat {
-    padding: 10px;
-    gap: 6px;
-    flex-direction: column;
-    text-align: center;
+  #people #seats .seat {
+    min-height: 138px;
+    padding-block: 11px 9px;
+    gap: 4px;
   }
-  #seats .seatAction {
-    font-size: 12px;
+  #people #seats .seat .avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
   }
-  #seats .seat > span:nth-child(2) {
-    width: 100%;
-  }
-  #seats .seat .avatar {
+  #people #seats .swap {
     width: 36px;
     height: 36px;
+  }
+  #people .lineJoin {
+    min-height: 150px;
+    margin: 13px 0;
+  }
+  #people #pairDirection {
+    font-size: 13px;
+    min-height: 83px;
+    padding: 9px 12px;
+  }
+  #pairDirection b {
+    font-size: 14px;
+  }
+  #pairSteps li {
+    font-size: 12px;
+    gap: 4px;
+  }
+  #pairSteps li i {
+    width: 21px;
+    height: 21px;
+    font-size: 11px;
+  }
+  #seats .seat b {
     font-size: 16px;
+  }
+  #seats .unseat {
+    right: -8px;
+    top: -6px;
   }
   #relation {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -809,8 +1075,6 @@ body .rdRelations input {
   .zjCTAs .zjCta {
     padding: 0 10px;
   }
-}
-@media (prefers-reduced-motion: reduce) {
 }
 .editScope {
   margin-top: 14px;
@@ -2003,4 +2267,431 @@ body:has(#home:not([hidden])) {
   #result .tools:has(#readingTools) .wsResult .btn svg {
     display: none;
   }
+}
+
+/* Motion always follows state. Keyboard input and reduced motion are immediate. */
+:root {
+  --settle: cubic-bezier(0.18, 0.78, 0.25, 1);
+}
+:is(#top nav, .promptTabs, #rdTabs .segments, #folioTabs .segments).withInk {
+  position: relative;
+}
+.withInk::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 3px;
+  pointer-events: none;
+  background: var(--primary);
+  border-radius: 4px;
+  transform-origin: 0 0;
+  transform: var(--ink-shift);
+}
+#top nav.withInk .on::after {
+  display: none;
+}
+#result :is(#rdTabs, #folioTabs) .withInk button[data-state="active"],
+.promptTabs.withInk button[data-state="active"] {
+  border-bottom-color: transparent;
+}
+.promptTabs.withInk::after {
+  height: 2px;
+}
+body :is(button, input, select, summary, textarea):focus-visible,
+body .rdRelations label:has(input:focus-visible) {
+  outline: 2px solid #435fb4;
+  outline-offset: 3px;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.rdDialog h3 {
+  overflow-wrap: anywhere;
+}
+#people .pairSettings label:has(input:checked) i,
+.rdDialog label:has(input:checked) i {
+  background: var(--primary);
+  color: white;
+}
+#people .pairSettings label:has(input:checked) strong {
+  color: var(--primary);
+}
+@media (max-width: 420px) {
+  #people #pairSteps li:not(:last-child)::after {
+    margin-inline: 4px 7px;
+  }
+  #people #relation label strong {
+    font-size: 12px;
+  }
+  #people .pairGo .btn {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-keyboard]) .withInk::after {
+    transition: transform 220ms var(--settle);
+  }
+  html:not([data-keyboard])
+    :is(
+      .seat,
+      .swap,
+      .rdSwitch,
+      .btn,
+      .zjWay,
+      .zjCta,
+      .rdRelations label,
+      .genderField span,
+      .zjResume,
+      .rdRail button,
+      .turnArrow,
+      .promptDesk form button
+    ):active:not(:disabled) {
+    scale: 0.976;
+  }
+  html:not([data-keyboard])
+    :is(
+      .seat,
+      .swap,
+      .rdSwitch,
+      .btn,
+      .zjWay,
+      .zjCta,
+      .rdRelations label,
+      .genderField span,
+      .zjResume,
+      .rdRail button,
+      .turnArrow,
+      .promptDesk form button
+    ) {
+    transition:
+      scale 135ms var(--settle),
+      transform 190ms var(--settle);
+  }
+  #seats .seat:hover .avatar {
+    transform: translateY(-2px);
+  }
+  #seats .seat .avatar,
+  .rdRelations label i,
+  .genderField input + span {
+    transition: transform 165ms var(--settle);
+  }
+  .rdRelations label:has(:checked) i {
+    transform: scale(1.05);
+  }
+  html:not([data-keyboard]) #pairSteps li.done svg,
+  html:not([data-keyboard]) #pairDirection b,
+  html:not([data-keyboard]) .rdView:not([hidden]) > .rdHero {
+    animation: zjReveal 185ms var(--settle) backwards;
+  }
+  html:not([data-keyboard]) dialog[open],
+  html:not([data-keyboard]) .chapterPicker[data-state="open"],
+  html:not([data-keyboard]) .rdMenu[open] > div {
+    animation: zjReveal 190ms var(--settle) backwards;
+  }
+  .chapterPicker {
+    transform-origin: var(--radix-popover-content-transform-origin);
+  }
+  .chapterPicker[data-state="closed"] {
+    animation: zjLeave 110ms var(--settle) both;
+  }
+  dialog[open]::backdrop {
+    animation: zjShade 170ms var(--settle);
+  }
+  .rdMenu[open] > div {
+    transform-origin: top right;
+  }
+}
+@keyframes zjReveal {
+  from {
+    opacity: 0.23;
+    transform: translateY(5px) scale(0.992);
+    filter: blur(1px);
+  }
+}
+@keyframes zjLeave {
+  to {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+@keyframes zjShade {
+  from {
+    opacity: 0;
+  }
+}
+html[data-keyboard]
+  :is(dialog, .chapterPicker, .promptList, .rdMenu > div, .segments button),
+html[data-keyboard] dialog::backdrop,
+html[data-keyboard] .rdRelations label i {
+  transition: none !important;
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *::before,
+  *::after,
+  dialog::backdrop {
+    transition: none !important;
+    animation: none !important;
+  }
+  html,
+  body,
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+#result #rdTabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--bg);
+  scroll-margin-top: 6px;
+}
+#result .rdView {
+  scroll-margin-top: 66px;
+}
+#result .rdView .casePager {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  margin: 0 clamp(14px, 3vw, 32px);
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.casePager button {
+  min-height: 42px;
+  padding: 8px 16px;
+  gap: 9px;
+  justify-self: start;
+  border-radius: 22px;
+  color: var(--primary);
+  background: var(--tone);
+  font-size: 14px;
+}
+.casePager button:last-child {
+  justify-self: end;
+}
+.casePager button:hover {
+  background: #dfe7fe;
+}
+.casePager small {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.casePager button:focus-visible {
+  outline-offset: -2px;
+}
+#habitProgress b {
+  font-weight: 500;
+}
+#habitProgress i {
+  overflow: hidden;
+}
+#habitProgress i.filled {
+  background: #e0e5f4;
+}
+#habitProgress i::after {
+  content: "";
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+#habitProgress i.filled::after {
+  transform: scaleX(1);
+}
+button[aria-busy="true"] {
+  cursor: progress;
+}
+@media (max-width: 540px) {
+  .casePager button {
+    padding: 5px 10px;
+    font-size: 13px;
+    gap: 4px;
+  }
+  #people:has(.combine:not([hidden])) .heading {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 3px;
+  }
+  #people:has(.combine:not([hidden])) .heading .windowMark {
+    width: 31px;
+  }
+  #people:has(.combine:not([hidden])) .heading h1 {
+    font-size: 18px;
+    letter-spacing: 0;
+  }
+  #people:has(.combine:not([hidden])) .heading .inkTitle {
+    gap: 6px;
+    min-width: 0;
+  }
+  #people:has(.combine:not([hidden])) .heading .btn {
+    padding: 5px 9px;
+    font-size: 12px;
+    gap: 4px;
+  }
+  #people:has(.combine:not([hidden])) .heading .actions {
+    width: auto;
+    min-width: 0;
+  }
+  #people .pairGo .consent {
+    min-height: 34px;
+  }
+}
+@media (max-width: 360px) {
+  #people:has(.combine:not([hidden])) .heading :is(.windowMark, .btn svg) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-keyboard]) #habitProgress i::after,
+  html:not([data-keyboard]) .casePager svg {
+    transition: transform 180ms var(--settle);
+  }
+  html:not([data-keyboard]) .casePager button:first-child:hover svg {
+    transform: translateX(-3px);
+  }
+  html:not([data-keyboard]) .casePager button:last-child:hover svg {
+    transform: translateX(3px);
+  }
+  html:not([data-keyboard])
+    :is(
+      .duStory:not([hidden]) > h3,
+      .habitForm .pick svg,
+      .personCol details[open] > .metaForm
+    ) {
+    animation: zjReveal 165ms var(--settle) backwards;
+  }
+}
+@media print {
+  #result #rdTabs,
+  .casePager {
+    display: none !important;
+  }
+}
+
+html .withInk.inkResize::after {
+  transition: none !important;
+}
+#rdTabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#rdTabs > [dir] {
+  flex: 1;
+  min-width: 0;
+}
+#result .readingActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+#result #folioTabs .readingActions {
+  width: auto;
+  margin-left: auto;
+}
+#result :is(#rdTabs, #folioTabs) .pauseRead {
+  border: 0;
+  border-radius: 24px;
+  gap: 5px;
+  padding: 6px 9px;
+  margin: 0;
+  color: var(--primary);
+  background: transparent;
+  font-size: 13px;
+  white-space: nowrap;
+  min-height: 36px;
+}
+#result :is(#rdTabs, #folioTabs) .pauseRead:hover {
+  background: var(--tone);
+}
+#result .readingActions .readTrack {
+  left: 0;
+}
+.zjResume {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  padding: 12px 15px;
+}
+.zjResume:hover {
+  box-shadow: var(--shadow);
+  border-color: #a0b4de;
+}
+.zjResume svg {
+  flex: none;
+}
+@media (max-width: 970px) {
+  #result .readingActions {
+    gap: 3px;
+  }
+  #result #folioTabs .pauseRead span {
+    display: none;
+  }
+}
+@media (max-width: 690px) {
+  #result #rdTabs .pauseRead span {
+    display: none;
+  }
+  #result #rdTabs .segments {
+    gap: 2px;
+    justify-content: space-between;
+  }
+  #result #rdTabs .segments button {
+    padding-inline: 1px;
+    font-size: 13px;
+  }
+  #result #rdTabs .pauseRead {
+    width: 32px;
+    padding: 4px;
+    margin-left: 3px;
+  }
+}
+@media (max-width: 680px) {
+  #result #folioTabs .readingActions {
+    flex-direction: column;
+    gap: 0;
+  }
+  #result #folioTabs .openChapters span {
+    display: none;
+  }
+  #result #folioTabs .readingActions button {
+    width: 38px;
+    min-height: 34px;
+    height: 34px;
+    padding: 0;
+  }
+}
+@media (max-width: 370px) {
+  #result #rdTabs .segments button {
+    font-size: 12px;
+    letter-spacing: -0.3px;
+  }
+  #people #relation label:has([value="职场"]) strong {
+    font-size: 11px;
+    letter-spacing: -0.7px;
+  }
+}
+
+#people .presetActions [hidden] {
+  display: none;
+}
+#people #seats .swap:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #people #seats .swap:hover,
+  .rdNames .rdSwitch:hover {
+    transform: none !important;
+  }
+}
+html[data-keyboard]
+  :is(#seats .seat .avatar, .rdRelations label:has(:checked) i) {
+  transform: none;
 }

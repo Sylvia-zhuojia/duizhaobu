@@ -185,6 +185,12 @@ async function home() {
       questions: entries.map(([, label, text], id) => ({ id, label, text })),
       submitQuestion: (text) => fresh("ask", undefined, false, text),
       people: roster,
+      resumePart:
+        last === "result"
+          ? $("result").querySelector(
+              "#folioTabs [aria-selected=true], #rdTabs [aria-selected=true]",
+            )?.textContent
+          : "",
       resume: d
         ? (d.joined
             ? d.people.map((p) => p.bio?.name || "匿名").join(" × ")
@@ -280,7 +286,33 @@ document.addEventListener("keydown", (e) => {
     searchAll();
   }
 });
+// Keep reading positions in memory only. Rebuilding a report discards its anchors.
+function readingPlace() {
+  const el = document
+    .elementFromPoint(innerWidth * 0.38, Math.min(innerHeight * 0.42, 300))
+    ?.closest("p, li, article, h2, h3, section.folioPart");
+  return { el, offset: el?.getBoundingClientRect().top, top: scrollY };
+}
+function restorePlace(place) {
+  if (!place) return;
+  const { el, offset, top } = place;
+  const y =
+    el?.isConnected && el.offsetHeight && top > 120
+      ? scrollY + el.getBoundingClientRect().top - offset
+      : top;
+  window.scrollTo({ top: y, behavior: "instant" });
+}
+const resumePlaces = new WeakMap();
 function page(k) {
+  const old = $(screen);
+  if (
+    old &&
+    screen !== k &&
+    ["result", "entry", "editor", "people"].includes(screen) &&
+    old.firstElementChild
+  )
+    resumePlaces.set(old.firstElementChild, readingPlace());
+
   if (["entry", "editor", "result"].includes(k)) last = k;
   if (!["doc", "library"].includes(k)) returnTo = k;
   screen = k;
@@ -296,7 +328,9 @@ function page(k) {
         ? d.joined
           ? "duo"
           : libraryReturn && k === "entry"
-            ? "people"
+            ? pairing
+              ? "duo"
+              : "people"
             : mode()
               ? d.other
                 ? "other"
@@ -346,7 +380,11 @@ function page(k) {
   for (let e of ["libback", "docback"])
     $(e).innerHTML =
       icon("back") + (returnTo === "home" ? "回工作台" : "回到刚才的内容");
-  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  const saved = resumePlaces.get($(k).firstElementChild);
+  if (saved) {
+    restorePlace(saved);
+    resumePlaces.delete($(k).firstElementChild);
+  } else window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 }
 for (let e of ["libback", "docback"]) $(e).onclick = () => page(returnTo);
 async function canReplace() {
@@ -568,8 +606,16 @@ const intro = () =>
 const matchHabits = () => d.habits.some((i) => i >= 0);
 function reflectHabits() {
   const count = d.habits.filter((v) => v >= 0).length;
-  $("habitProgress").innerHTML =
-    `已选 ${count} / ${prompts.length}<span aria-hidden="true">${d.habits.map((v) => (v >= 0 ? "<i class=filled></i>" : "<i></i>")).join("")}</span>`;
+  const meter = $("habitProgress");
+  if (!meter.childElementCount)
+    meter.innerHTML =
+      '<b></b><span aria-hidden="true">' +
+      "<i></i>".repeat(prompts.length) +
+      "</span>";
+  meter.firstElementChild.textContent = `已选 ${count} / ${prompts.length}`;
+  meter
+    .querySelectorAll("i")
+    .forEach((el, i) => el.classList.toggle("filled", d.habits[i] >= 0));
   document
     .querySelectorAll(".habitForm .interview button")
     .forEach((b) =>
@@ -578,12 +624,15 @@ function reflectHabits() {
 }
 function entry() {
   kit.clear($("entry"));
+  const addingSeat =
+    libraryReturn && pairing && !activeProfile && newSeat !== null;
+
   const pers = mode();
   $("entry").className = pers ? "wrap page studioPerson" : "narrow page warm";
   $("entry").innerHTML =
     `<div class="bar">${libraryReturn ? crumb(pairing ? "duo" : "people", pairing ? "返回合盘" : "返回人物库") : crumb("home", "返回工作台")}<div class="actions">${pers ? btn("switch", "切换人物", "user", "btn sm") : btn("attach", d.people[0]?.bio?.name ? "切换人物" : "关联人物", "user", "btn soft sm")}${btn("save", "保存记录", "save", "btn sm")}</div></div>
  ${!pers && d.people[0]?.bio?.name ? '<div class="flex space"><span class="badge">已关联 · ' + esc(d.people[0].bio.name) + "</span>" + btn("detach", "取消关联", "close", "link") + "</div>" : ""}
- <div class="heading inkTitle"><div class="windowMark"></div><div><h1>${libraryReturn ? (activeProfile ? "编辑人物" : "添加人物") : intro()}</h1><p>${pers && libraryReturn ? "填写昵称并选择性别即可保存。可随时回来补充习惯和排盘。" : pers && d.other ? "先征得对方同意，再填对方提供的资料。不清楚的地方可以留空。" : pers ? "选习惯、填测评或导入排盘，有一项就能开始。只用这次选择的资料。" : "只写一句就可以。你还可以补充最近发生的事。"}</p></div></div>
+ <div class="heading inkTitle"><div class="windowMark"></div><div><h1>${libraryReturn ? (activeProfile ? "编辑人物" : addingSeat ? "添加人物 " + (newSeat ? "B" : "A") : "添加人物") : intro()}</h1><p>${pers && libraryReturn ? "填写昵称并选择性别即可保存。可随时回来补充习惯和排盘。" : pers && d.other ? "先征得对方同意，再填对方提供的资料。不清楚的地方可以留空。" : pers ? "选习惯、填测评或导入排盘，有一项就能开始。只用这次选择的资料。" : "只写一句就可以。你还可以补充最近发生的事。"}</p></div></div>
  ${
    pers
      ? `<div class="panel bioForm"><div class="cols"><label class="field">怎么称呼这个人？<input id="nickname" maxlength="40" placeholder="${libraryReturn ? "请输入昵称" : "自己或昵称，选填"}" value="${esc(d.name)}"></label><div class="field audience"><b>分析对象</b><div class="pills">${["我自己", "其他人"].map((t, i) => btn("subject-" + i, t, "", "pill" + (!!d.other === !!i ? " pick" : ""))).join("")}</div></div></div>
@@ -600,7 +649,7 @@ function entry() {
  ${pers ? `<details id="moreDepth" class="panel" ${d.depth.some((v) => v >= 0) ? "open" : ""}><summary>再聊四个问题，读懂压力、爱情和选择 <small>选填</small></summary>${depth.extra.map(([label, opts], i) => `<div class="interview"><b>${label}</b><div class="pills">${opts.map((text, n) => `<button class="pill ${d.depth[i] === n ? "pick" : ""}" data-do="depth-${i}-${n}" aria-pressed="${d.depth[i] === n}">${text}</button>`).join("")}</div></div>`).join("")}</details>` : ""}
  <details class="panel" id="pr" ${pers || d.review ? "open" : ""}><summary>已有的报告和出生资料（选填）</summary><div id="profilebox">${profiles()}</div></details>
  ${pers && libraryReturn ? `<div class="bar space permitNote"><small>${ws.user ? "保存到当前账号，可跨设备查看。" : "仅保存在本机。"}请先取得本人同意。</small>${activeProfile ? btn("cloneprofile", "另存为新人物", "plus", "link") : ""}</div>` : ""}
- <div class="bar submitrow floatingActions">${pers ? btn("keep", activeProfile ? "保存到人物库" : "存入人物库", "save", libraryReturn ? "btn main" : "btn") : ws.user ? "<small>完成后保存到当前账号</small>" : "<small>问题仅在本机处理</small>"}${btn("run", (pers ? "查看人物分析" : "帮我理一理") + icon("arrow"), null, libraryReturn ? "btn" : "btn main big")}</div>
+ <div class="bar submitrow floatingActions">${pers ? btn("keep", activeProfile ? "保存到人物库" : addingSeat ? "保存并选入合盘" : "存入人物库", "save", libraryReturn ? "btn main" : "btn") : ws.user ? "<small>完成后保存到当前账号</small>" : "<small>问题仅在本机处理</small>"}${btn("run", (pers ? "查看人物分析" : "帮我理一理") + icon("arrow"), null, libraryReturn ? "btn" : "btn main big")}</div>
  ${pers ? "" : `<h2 class="space">不知道怎么问？</h2>${groups[rotation].map((i) => `<button class="listbtn" data-do="fill-${i}">${tile(symbol[entries[i][1]], colors[entries[i][1]])}<span>${entries[i][2]}</span>${icon("diag")}</button>`).join("")}`}`;
   kit.windowArt(
     $("entry").querySelector(".windowMark"),
@@ -658,6 +707,17 @@ function entry() {
     if ($("consent"))
       $("consent").onchange = (e) => change("consent", e.target.checked);
   } else {
+    $("entry")
+      .querySelectorAll('[data-do^="scene-"]')
+      .forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.classList.contains("pick"))),
+      );
+    $("asktext").onkeydown = (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !e.isComposing) {
+        e.preventDefault();
+        run();
+      }
+    };
     $("asktext").oninput = (e) => {
       change("question", e.target.value);
       $("chars").textContent = d.question.length + " / 1200";
@@ -760,7 +820,10 @@ function run() {
       !genderField.read($("detailGender"), true)
     )
       return;
-    if (d.other && !d.consent) return msg("请先确认对方同意使用这些资料。");
+    if (d.other && !d.consent) {
+      $("consent")?.focus();
+      return msg("请先确认对方同意使用这些资料。");
+    }
     if (
       !matchHabits() &&
       !d.depth.some((v) => v >= 0) &&
@@ -1026,10 +1089,15 @@ function personalBook(o, all = false) {
     msg(reset ? "已恢复原文" : "已更新这条解读。保存记录可保留反馈。");
   });
   selectTab(selectedTab);
-  const setPanel = (i) => {
+  const places = new Map();
+  let currentTab = selectedTab;
+  const setPanel = (i, direct = false) => {
+    if (currentTab !== i) places.set(currentTab, readingPlace());
+    currentTab = i;
     const scrolled =
       target.querySelector(".folioTop").getBoundingClientRect().bottom < 0;
     selectTab(i);
+    if (!direct && places.has(i)) return restorePlace(places.get(i));
     if (scrolled || tabs[i] === "交叉验证")
       target
         .querySelector(".folioTop")
@@ -1043,7 +1111,7 @@ function personalBook(o, all = false) {
         if (i < 0) return;
         kit.clear($("folioTabs"));
         kit.panels($("folioTabs"), tabs, i, setPanel);
-        setPanel(i);
+        setPanel(i, true);
         if (b.dataset.jump) {
           $(b.dataset.jump)?.scrollIntoView({
             block: "start",
@@ -1914,8 +1982,11 @@ async function go(k) {
     return;
   }
   if (k === "duo" || k === "people") {
+    if (screen === "people" && pairing && k === "duo") {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      return;
+    }
     pairing = k === "duo";
-    rel = "";
     groupFilter = "";
     filterText = "";
     return peoplePage();
@@ -1963,7 +2034,25 @@ async function go(k) {
     });
 
   if (["home", "library", "doc"].includes(k)) return page(k);
-  if (k === "resume") return page(last);
+  if (k === "pauseReading" && screen === "result") {
+    page("home");
+    requestAnimationFrame(() => {
+      if (screen !== "home") return;
+      const resume = $("home").querySelector(".zjResume");
+      if (!resume) return;
+      resume.focus({ preventScroll: true });
+      resume.scrollIntoView({ block: "nearest", behavior: "instant" });
+    });
+    return;
+  }
+  if (k === "resume") {
+    page(last);
+    if (last === "result")
+      $("result")
+        .querySelector("[role=tab][aria-selected=true]")
+        ?.focus({ preventScroll: true });
+    return;
+  }
   if (k === "rotate") {
     rotation = (rotation + 1) % groups.length;
     return home();
@@ -1986,7 +2075,7 @@ async function go(k) {
     return refresh();
   }
   if (
-    /^(people|addnew|seatnew|clears|keep|switch|attach|swap|merge|backup|restore|choose|rel|picked|use|editbio|slot|drop)(-|$)/.test(
+    /^(people|addnew|seatnew|clears|keep|switch|attach|swap|merge|backup|restore|unseat|choose|rel|picked|use|editbio|slot|drop)(-|$)/.test(
       k,
     )
   )
@@ -2024,7 +2113,18 @@ async function go(k) {
     if (!!d.other === (id === "1")) return;
     change("other", id === "1");
     d.consent = false;
-    return refresh();
+    const open = Array.from(
+      $("entry").querySelectorAll("details"),
+      (el) => el.open,
+    );
+    refresh();
+    $("entry")
+      .querySelectorAll("details")
+      .forEach((el, i) => (el.open = !!open[i]));
+    $("entry")
+      .querySelector('[data-do="' + k + '"]')
+      ?.focus({ preventScroll: true });
+    return;
   }
   if (action === "depth") {
     const pos = +k.split("-")[2];
@@ -2057,17 +2157,56 @@ async function go(k) {
     d.auto = id === "0";
     if (!d.auto) change("scene", askScenes[Number(id) - 1]);
     dirty = true;
-    const opened = $("event").parentElement.open;
-    refresh();
-    $("event").parentElement.open = opened;
+    $("entry")
+      .querySelectorAll('[data-do^="scene-"]')
+      .forEach((b) => {
+        b.classList.toggle("pick", b.dataset.do === k);
+        b.setAttribute("aria-pressed", String(b.dataset.do === k));
+      });
     return;
   }
   if (action === "fill") {
-    change("question", entries[id][2]);
-    d.auto = false;
-    change("scene", entries[id][1]);
-    entry();
-    return $("asktext").focus();
+    const record = d,
+      before = {
+        question: d.question,
+        scene: d.scene,
+        auto: d.auto,
+        branch: d.branch,
+      };
+    const text = entries[id][2],
+      scene = entries[id][1];
+    function apply(update) {
+      change("question", update.question);
+      change("scene", update.scene);
+      d.auto = update.auto;
+      d.branch = update.branch;
+      dirty = true;
+      $("asktext").value = d.question;
+      $("chars").textContent = d.question.length + " / 1200";
+      $("entry")
+        .querySelectorAll('[data-do^="scene-"]')
+        .forEach((b, i) => {
+          const active = d.auto ? i === 0 : askScenes[i - 1] === d.scene;
+          b.classList.toggle("pick", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+      $("asktext").focus({ preventScroll: true });
+      $("asktext").scrollIntoView({ block: "center", behavior: "instant" });
+    }
+    apply({ question: text, auto: false, scene, branch: undefined });
+    if (before.question && before.question !== text)
+      kit.notify("已填入示例问题", () => {
+        if (
+          screen !== "entry" ||
+          d !== record ||
+          d.question !== text ||
+          d.auto ||
+          d.scene !== scene
+        )
+          return msg("问题已修改，保留当前内容。");
+        apply(before);
+      });
+    return;
   }
   if (action === "remove") {
     let c = card(k.slice(7)),
@@ -2161,9 +2300,25 @@ async function go(k) {
   if (k === "copy") return handoff();
   if (k === "run") return run();
 }
-document.addEventListener("click", (e) => {
+document.addEventListener("click", async (e) => {
   const b = e.target.closest("button[data-do]");
-  if (b) go(b.dataset.do);
+  if (!b) return;
+  if (!["keep", "storeReport", "merge"].includes(b.dataset.do))
+    return go(b.dataset.do);
+  if (b.getAttribute("aria-busy") === "true") return;
+  b.setAttribute("aria-busy", "true");
+  const label = b.innerHTML;
+  const wait = setTimeout(() => {
+    if (b.isConnected && !document.querySelector("dialog[open]"))
+      b.textContent = b.dataset.do === "merge" ? "正在合盘…" : "正在保存…";
+  }, 220);
+  try {
+    await go(b.dataset.do);
+  } finally {
+    clearTimeout(wait);
+    b.removeAttribute("aria-busy");
+    if (b.isConnected) b.innerHTML = label;
+  }
 });
 // Personal library. Only explicit saves write to the local database.
 const vault = require("./profiles");
@@ -2226,35 +2381,56 @@ function studyFor() {
 const pairedAt = (id) =>
   personAt(id) || DB.editions?.find((e) => e.profile?.id === id)?.profile;
 function syncPair() {
-  const selected =
-    slots.every((id) => id && pairedAt(id)) && slots[0] !== slots[1];
-  const type = duet.types[rel];
-  $("relationLabel").textContent = selected
-    ? pairedAt(slots[1]).name + " 是 " + pairedAt(slots[0]).name + " 的谁？"
-    : "选择两人的关系";
-  $("pairDirection").textContent =
-    selected && rel
-      ? rd.hint(
-          rel,
-          slots.map((id) => pairedAt(id).name),
-        )
-      : "";
-  $("pairDirection").hidden = !selected || !rel;
-  $("relation").classList.toggle("pending", !selected);
-  $("relation")
-    .querySelectorAll("input")
-    .forEach((input) => (input.disabled = !selected));
+  const people = slots.map(pairedAt);
+  const selected = people.every(Boolean) && slots[0] !== slots[1];
+  const type = rd.kinds[rel];
+  const names = people.map((p, i) => p?.name || (i ? "人物 B" : "人物 A"));
+  $("relationLabel").textContent = names[1] + " 是 " + names[0] + " 的谁？";
+  const preview = rd.preview(rel, names);
+  if ($("pairDirection").innerHTML !== preview)
+    $("pairDirection").innerHTML = preview;
+  $("seats")
+    .querySelectorAll(".seat small")
+    .forEach((label, i) => {
+      label.textContent =
+        (i ? "B" : "A") + (type ? " · " + rd.roles(rel)[i] : " · 待选关系");
+    });
   $("agree").disabled = !selected || !type;
   $("merge").disabled = !selected || !type || !$("agree").checked;
   $("pairHint").textContent = !selected
-    ? "先选两位不同的人，再选择关系。"
+    ? people.some(Boolean)
+      ? "还差一位，请选择人物 " + (people[0] ? "B" : "A") + "。"
+      : "请选择两位不同的人。"
     : !type
       ? "请选择这两个人的关系。"
-      : slots.every((id) => syn.hasSky(pairedAt(id)?.sky))
+      : people.every((p) => syn.hasSky(p.sky))
         ? "两份出生盘齐全，可查看双向比较盘。"
         : "仅对照已知资料，不补出生时刻。";
+  const steps = [selected, !!type, $("agree").checked];
+  $("pairSteps")
+    .querySelectorAll("li")
+    .forEach((item, i) => {
+      item.classList.toggle("done", steps[i]);
+      item.setAttribute(
+        "aria-current",
+        i === steps.indexOf(false) ? "step" : "false",
+      );
+      const badge = item.querySelector("i");
+      if (!badge.innerHTML || !!badge.children.length !== steps[i])
+        badge.innerHTML = steps[i] ? icon("check", 14) : String(i + 1);
+    });
   $("merge").innerHTML =
     (type ? "查看" + type[0] + "分析" : "开始合盘") + " " + icon("arrow");
+}
+function orbitLines() {
+  return `<svg class="orbitLines" viewBox="0 0 440 175" aria-hidden="true" fill="none">
+  <g stroke-width="1.2"><ellipse cx="154" cy="86" rx="131" ry="57" transform="rotate(17 154 86)" stroke="#dc9e8c"/>
+  <ellipse cx="286" cy="86" rx="131" ry="57" transform="rotate(-17 286 86)" stroke="#829ad5"/>
+  <ellipse cx="220" cy="86" rx="202" ry="81" stroke="#b1a0c2" stroke-dasharray="2 6"/></g>
+  <g fill="#b57d34"><path id="pairStar" d="M219 4q0 11 9 12-9 1-9 12-1-11-10-12 9-1 10-12Z"/>
+  <use href="#pairStar" transform="translate(-38 146) scale(.72)"/><use href="#pairStar" transform="translate(220 124) scale(.64)"/></g>
+  <circle cx="322" cy="23" r="5" fill="#899dd0"/><circle cx="93" cy="27" r="4" fill="#d78b72"/>
+  <circle cx="175" cy="159" r="3" fill="#aa97bf"/><circle cx="263" cy="159" r="3" fill="#d78b72"/></svg>`;
 }
 
 let listLimit = 24,
@@ -2286,6 +2462,7 @@ async function fetchRoster() {
   roster = (await vault.list())
     .map(vault.normalize)
     .sort((a, b) => b.updated - a.updated);
+  if (slots.some((id) => id && !pairedAt(id))) rel = "";
   slots = slots.map((id) => (pairedAt(id) ? id : null));
   return roster;
 }
@@ -2299,6 +2476,7 @@ function rosterGrid() {
   const set = searchSet(filterText).filter(
     (x) => !groupFilter || x.group === groupFilter,
   );
+  $("people").classList.toggle("noRoster", pairing && !roster.length);
   $("vcount").textContent =
     filterText || groupFilter
       ? "找到 " + set.length + " 人，共 " + roster.length + " 人"
@@ -2317,7 +2495,7 @@ function rosterGrid() {
           x.habits.some((v) => v >= 0) ? "日常习惯" : "",
           x.depth?.some((v) => v >= 0) ? "进阶回答" : "",
         ].filter(Boolean);
-        return `<article class="panel bioCard ${slot >= 0 ? "selected" : ""}"><div class="flex">${initials(x.name, i)}<div class="grow"><h3>${esc(x.name)}</h3><small>${esc(info)}</small>${x.birthday ? '<small class="birthday">' + esc(x.birthday) + "</small>" : ""}</div>${btn("slot-" + x.id, slot < 0 ? (pairing ? "选入合盘" : "与人合盘") : "已选 " + (slot ? "B" : "A"), slot < 0 ? (pairing ? "plus" : "spark") : "check", "btn sm " + (slot >= 0 ? "main" : "soft"))}</div>
+        return `<article class="panel bioCard ${slot >= 0 ? "selected" : ""}"><div class="flex">${initials(x.name, i)}<div class="grow"><h3>${esc(x.name)}</h3><small>${esc(info)}</small>${x.birthday ? '<small class="birthday">' + esc(x.birthday) + "</small>" : ""}</div>${btn("slot-" + x.id, slot < 0 ? (pairing ? (slots.every(Boolean) ? "替换…" : "选入 " + (slots[0] ? "B" : "A")) : "与人合盘") : "已选 " + (slot ? "B" : "A"), slot < 0 ? (pairing ? "plus" : "spark") : "check", "btn sm " + (slot >= 0 ? "main" : "soft"))}</div>
  <div class="tags">${tags.map((t) => "<span>" + t + "</span>").join("") || "<small>还没添加报告或习惯</small>"}</div>
  <div class="subhint">${syn.hasSky(x.sky) ? "已具备西方合盘所需数据" : x.sky ? "已有四柱与紫微盘" : DB.editions?.some((pack) => pack.dateReading && matchesEdition(x, pack)) ? "已有全天解读 · 出生时刻待补" : "未保存准确出生盘"}</div>
  <div class="bar below">${btn("use-" + x.id, "查看分析", "user", "link")}${btn("editbio-" + x.id, "编辑", null, "link")}${btn("drop-" + x.id, "删除", null, "crumb")}</div></article>`;
@@ -2331,7 +2509,7 @@ function displaySlots() {
       const x = pairedAt(id);
       const adding =
         !x && !availableProfiles().some((p) => p.id !== slots[1 - i]);
-      return `<button class="seat" data-do="choose-${i}">${x ? initials(x.name, i) : '<span class="avatar">' + icon("plus") + "</span>"}<span><small>人物 ${i ? "B" : "A"}</small><b>${x ? esc(x.name) : adding ? "添加人物" : "选择人物"}</b></span><span class="seatAction">${x ? "更换" : ""} ${icon("diag", 14)}</span></button>`;
+      return `<div class="pairSeat"><button class="seat" data-do="choose-${i}">${x ? initials(x.name, i) : '<span class="avatar">' + icon("plus", 22) + "</span>"}<span><small></small><b>${x ? esc(x.name) : adding ? "添加人物" : "选择人物"}</b></span><span class="seatAction">${x ? "更换" : "选入 " + (i ? "B" : "A")} ${icon("diag", 13)}</span></button>${x ? '<button class="unseat" data-do="unseat-' + i + '" aria-label="从本次合盘移除' + esc(x.name) + '" title="移出本次合盘">' + icon("close", 15) + "</button>" : ""}</div>`;
     })
     .join(btn("swap", "", "rotate", "swap"));
   $("seats").querySelector(".swap").disabled = !slots.some(Boolean);
@@ -2365,10 +2543,16 @@ async function peoplePage() {
   if (!options.includes(groupFilter)) groupFilter = "";
   $("people").innerHTML =
     `<div class="bar heading"><div class="inkTitle"><div class="windowMark"></div><div><h1>${pairing ? "之间 · 双人合盘" : "知库 · 人物档案"}</h1><p>${pairing ? "选择两个人和关系，了解彼此的差异与相处方式。" : "按人物保存资料，随时查看和切换。"}</p></div></div><div class="actions">${pairing ? btn("pairdemo", "查看合盘示例", "spark", "btn soft") : btn("backup", "备份人物库", "save") + btn("duo", "双人合盘", "spark", "btn soft")}</div></div>
- <div class="panel combine" ${pairing ? "" : "hidden"}><div class="bar"><h2>选择合盘对象</h2><div class="actions">${DB.editions?.map((e, i) => (e.pairStudy ? btn("preset-" + i, "选用 " + e.pairStudy.people.map((p) => esc(p.bio.name)).join(" 和 "), "user", "btn soft sm") : "")).join("") || ""}</div></div>
- <div class="lineJoin"><div id="seats"></div></div>
- <h2 id="relationLabel">02　B 是 A 的谁</h2><div id="relation" role="radiogroup" aria-labelledby="relationLabel" class="relChooser rdRelations">${rd.choices("pair-kind", rel)}</div><div id="pairDirection" hidden></div>
- <div class="bar"><div><label class="consent"><input id="agree" type="checkbox">双方都同意本次合盘</label><small id="pairHint" aria-live="polite"></small></div><button class="btn main big" id="merge" data-do="merge" disabled>开始合盘</button></div></div>
+ <div class="panel combine" ${pairing ? "" : "hidden"}>
+ <div class="pairStage">
+ <ol id="pairSteps" aria-label="合盘准备"><li><i></i>选两人</li><li><i></i>定关系</li><li><i></i>确认许可</li></ol>
+ <div class="lineJoin">${orbitLines()}<div id="seats"></div></div>
+ <div class="presetActions">${DB.editions?.map((e, i) => (e.pairStudy ? btn("preset-" + i, "选用 " + e.pairStudy.people.map((p) => esc(p.bio.name)).join(" 和 "), "user", "btn soft sm") : "")).join("") || ""}</div>
+ <div id="pairDirection" class="pairFocus" aria-live="polite"></div>
+ </div>
+ <div class="pairSettings">
+ <h2 id="relationLabel">选择关系</h2><div id="relation" role="radiogroup" aria-labelledby="relationLabel" class="relChooser rdRelations">${rd.choices("pair-kind", rel)}</div>
+ <div class="bar pairGo"><div><label class="consent"><input id="agree" type="checkbox">双方都同意本次合盘</label><small id="pairHint" aria-live="polite"></small></div><button class="btn main big" id="merge" data-do="merge" disabled>开始合盘</button></div></div></div>
  <div class="bar rosterTools"><h2 id="vcount"></h2><div class="actions"><input id="vsearch" type="search" aria-label="搜索人物" placeholder="搜索昵称、城市、生日或备注" value="${esc(filterText)}"><select id="groupFilter" aria-label="筛选分组">${op("", "全部分组") + options.map((t) => op(t, t, groupFilter)).join("")}</select><div id="layout"></div></div></div><div class="cards space ${layout ? "asList" : ""}" id="vlist"></div><button id="moreCards" class="btn space">再显示 24 人</button>
  <p class="note muted">${ws.user ? "人物档案保存到当前邮箱账号，其他设备重新打开人物库即可查看。" : "档案仅保存在此浏览器，未加密。移动文件或清理浏览器前，请备份。"}导入备份会跳过已有编号。</p>`;
   kit.windowArt($("people").querySelector(".windowMark"), pairing ? 2 : 1);
@@ -2412,15 +2596,20 @@ async function picker(intent) {
       ? "切换人物"
       : intent === "attach"
         ? "把谁的资料带入问题？"
-        : "选择人物 " + (intent === 0 ? "A" : "B");
+        : slots[intent]
+          ? "换下 " + pairedAt(slots[intent]).name + " · 选择其他人"
+          : "选择人物 " + (intent === 0 ? "A" : "B");
   const items = personOptions(
     "picked",
     typeof intent === "number" ? availableProfiles() : roster,
   ).filter(
-    (t) => typeof intent !== "number" || t.id !== "picked-" + slots[1 - intent],
+    (t) =>
+      typeof intent !== "number" ||
+      !slots.some((id) => id && t.id === "picked-" + id),
   );
   const addAction = typeof intent === "number" ? "seatnew-" + intent : "addnew";
-  if (typeof intent === "number" && !items.length) return go(addAction);
+  if (typeof intent === "number" && !items.length && !slots[intent])
+    return go(addAction);
   if (intent !== "attach")
     items.push({
       id: addAction,
@@ -2469,7 +2658,10 @@ async function openPerson(x, editMode) {
 async function prepareSave(asNew = false) {
   if (!d || !mode() || d.people.length !== 1)
     return msg("双人资料请从人物库分别保存。");
-  if (d.other && !d.consent) return msg("请先确认对方已同意。");
+  if (d.other && !d.consent) {
+    if (screen === "entry") $("consent")?.focus();
+    return msg("请先确认对方已同意。");
+  }
   try {
     await fetchRoster();
   } catch {
@@ -2589,8 +2781,9 @@ async function keep(asNew = false) {
         !slots.includes(p.id) &&
         (newSeat !== null || !slots.every(Boolean))
       ) {
-        rel = "";
-        slots[newSeat ?? (slots[0] ? 1 : 0)] = p.id;
+        const at = newSeat ?? (slots[0] ? 1 : 0);
+        if (slots[at]) rel = "";
+        slots[at] = p.id;
         newSeat = null;
       }
       refresh();
@@ -2648,10 +2841,40 @@ async function pairStart() {
 }
 function useSlot(i, id) {
   if (id && slots[1 - i] === id) return msg("两个位置不能选同一位人物。");
-  rel = "";
+  if (slots[i] === id) return;
+  const old = slots.slice(),
+    previous = rel;
+  if (slots[i]) rel = "";
   slots[i] = id;
   displaySlots();
   rosterGrid();
+  const stage = $("seats");
+  const place = stage.querySelectorAll(".seat")[i];
+  if (stage.getBoundingClientRect().bottom < 80)
+    stage.scrollIntoView({ block: "center", behavior: "instant" });
+  place.focus({ preventScroll: true });
+  if (old[i]) {
+    const current = slots.slice(),
+      currentRel = rel;
+    kit.notify(
+      id ? "已更换人物 " + (i ? "B" : "A") : "已移出本次合盘，档案仍保留",
+      () => {
+        if (
+          screen !== "people" ||
+          !pairing ||
+          stage !== $("seats") ||
+          currentRel !== rel ||
+          current.some((v, j) => v !== slots[j]) ||
+          !pairedAt(old[i])
+        )
+          return msg("合盘选择已变化，请重新选人。");
+        slots = old;
+        rel = previous;
+        displaySlots();
+        rosterGrid();
+      },
+    );
+  }
 }
 async function libraryAction(k, confirmed = false) {
   const a = k.split("-")[0],
@@ -2693,9 +2916,12 @@ async function libraryAction(k, confirmed = false) {
     return picker(k);
   }
   if (k === "swap") {
+    const finish = kit.exchange($("seats"), ".pairSeat");
     rel = rd.reverse(rel);
     slots.reverse();
     displaySlots();
+    finish($("seats"));
+    $("seats").querySelector(".swap").focus({ preventScroll: true });
     return rosterGrid();
   }
   if (k === "merge") return pairStart();
@@ -2720,6 +2946,7 @@ async function libraryAction(k, confirmed = false) {
     return;
   }
 
+  if (a === "unseat") return useSlot(+id, null);
   if (a === "choose") return picker(+id);
   if (a === "picked") {
     if (!x) return;
@@ -2759,12 +2986,29 @@ async function libraryAction(k, confirmed = false) {
     const i = slots.indexOf(id);
     if (i >= 0) return useSlot(i, null);
     if (slots.every(Boolean)) {
-      if (!(await verify("已选两人。用 " + x.name + " 替换人物 B 吗？")))
-        return;
+      const before = slots.slice(),
+        stage = $("seats");
+      return kit.palette(
+        before.map((v, j) => ({
+          id: String(j),
+          icon: "person",
+          name: "替换 " + (j ? "B" : "A") + " · " + pairedAt(v).name,
+          sub: "保留 " + pairedAt(before[1 - j]).name + "，重新选择关系",
+        })),
+        "把 " + x.name + " 换到哪个位置？",
+        false,
+        (which) => {
+          if (
+            screen === "people" &&
+            pairing &&
+            stage === $("seats") &&
+            before.every((v, j) => v === slots[j])
+          )
+            useSlot(Number(which), id);
+        },
+      );
     }
     useSlot(slots[0] ? 1 : 0, id);
-    if ($("merge").getBoundingClientRect().top < 0)
-      $("seats").scrollIntoView({ block: "center" });
     return;
   }
   if (a === "drop") {

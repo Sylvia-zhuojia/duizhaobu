@@ -171,7 +171,87 @@ export function notify(text: string, undo?: () => void) {
     action: undo ? { label: "撤销", onClick: undo } : undefined,
   });
 }
+// An interrupted exchange starts from the current visual positions.
+export function exchange(container: HTMLElement, selector: string) {
+  const from = Array.from(container.querySelectorAll(selector), (el) =>
+    el.getBoundingClientRect(),
+  ).reverse();
+  return (next: HTMLElement) => {
+    if (!motionOK() || from.length !== 2) return;
+    next.querySelectorAll<HTMLElement>(selector).forEach((el, i) => {
+      const box = el.getBoundingClientRect();
+      const dx = from[i].left - box.left;
+      if (!dx || !el.animate) return;
+      el.animate(
+        [
+          { transform: `translateX(${dx}px)` },
+          {
+            transform: `translate(${dx * 0.42}px,${i ? 10 : -10}px) scale(.96)`,
+            opacity: 0.68,
+            offset: 0.48,
+          },
+          { transform: "none" },
+        ],
+        { duration: 265, easing: "cubic-bezier(.32,.02,.18,1)" },
+      );
+    });
+  };
+}
+const motionOK = () =>
+  !document.documentElement.hasAttribute("data-keyboard") &&
+  !matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// One moving line per list, including tabs that wrap onto a second row.
+function trackTab(host: HTMLElement | null) {
+  if (!host) return;
+  const update = () => {
+    const active = host.querySelector<HTMLElement>(
+      ':scope > button:is([data-state="active"],[aria-current="page"])',
+    );
+    if (!active || !host.offsetWidth) {
+      host.classList.remove("withInk");
+      return;
+    }
+    host.classList.add("withInk");
+    const width = Math.max(
+      16,
+      active.offsetWidth - (host.tagName === "NAV" ? 8 : 0),
+    );
+    host.style.setProperty(
+      "--ink-shift",
+      `translate(${active.offsetLeft + (active.offsetWidth - width) / 2}px,${active.offsetTop + active.offsetHeight - 3}px) scaleX(${width / 48})`,
+    );
+  };
+  const resize = new ResizeObserver(() => {
+    host.classList.add("inkResize");
+    update();
+    requestAnimationFrame(() => host.classList.remove("inkResize"));
+  });
+  resize.observe(host);
+  const observer = new MutationObserver(update);
+  observer.observe(host, {
+    subtree: true,
+    attributes: true,
+    attributeFilter: ["aria-current", "data-state"],
+  });
+  update();
+  return () => {
+    resize.disconnect();
+    observer.disconnect();
+  };
+}
 export function init() {
+  document.addEventListener(
+    "keydown",
+    () => document.documentElement.setAttribute("data-keyboard", ""),
+    true,
+  );
+  document.addEventListener(
+    "pointerdown",
+    () => document.documentElement.removeAttribute("data-keyboard"),
+    true,
+  );
+
   mount(
     document.getElementById("notifications")!,
     <Toaster position="bottom-right" closeButton richColors />,
@@ -308,6 +388,21 @@ function ChapterMenu({
               type="search"
               aria-label="查找本页章节"
               placeholder="查找章节标题"
+              onKeyDown={(e) => {
+                if (
+                  e.nativeEvent.isComposing ||
+                  !["Enter", "ArrowDown"].includes(e.key)
+                )
+                  return;
+                const first =
+                  e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
+                    ".chapterResults button",
+                  );
+                if (!first) return;
+                e.preventDefault();
+                if (e.key === "Enter") first.click();
+                else first.focus();
+              }}
               value={query}
               onChange={(e) => filter(e.target.value)}
             />
@@ -357,7 +452,11 @@ export function panels(
         defaultValue={String(value)}
         onValueChange={(v) => change(Number(v))}
       >
-        <Tabs.List className="segments" aria-label="切换内容">
+        <Tabs.List
+          ref={["folioTabs", "rdTabs"].includes(host.id) ? trackTab : undefined}
+          className="segments"
+          aria-label="切换内容"
+        >
           {labels.map((s, i) => {
             const Icon = host.id === "scopeTabs" ? glyphs[s] : undefined;
             return (
@@ -375,7 +474,22 @@ export function panels(
     host,
     <>
       <Panels />
-      {host.id === "folioTabs" && <ChapterMenu host={host} labels={labels} />}
+      {["folioTabs", "rdTabs"].includes(host.id) && (
+        <div className="readingActions">
+          {host.id === "folioTabs" && (
+            <ChapterMenu host={host} labels={labels} />
+          )}
+          <button
+            className="pauseRead"
+            data-do="pauseReading"
+            aria-label="稍后继续，回工作台"
+            title="回工作台，当前页面会保留阅读位置"
+          >
+            <BookOpen size={16} aria-hidden />
+            <span>稍后继续</span>
+          </button>
+        </div>
+      )}
     </>,
   );
 }
@@ -386,6 +500,7 @@ type HomeData = {
   personalHref?: string;
   people: Profile[];
   resume?: string;
+  resumePart?: string;
   questions: HomeData["topics"];
   topics: { id: number; label: string; text: string }[];
 };
@@ -411,7 +526,7 @@ export function header(active: string, logo: string, account = "") {
           兔不乖·知间<small>ZHIJIAN</small>
         </span>
       </button>
-      <nav aria-label="工作台导航">
+      <nav ref={trackTab} aria-label="工作台导航">
         {navigation.map(([id, title]) => (
           <button
             key={id}
@@ -579,7 +694,7 @@ function PromptDesk({ data }: { data: HomeData }) {
         </div>
       </form>
       <Tabs.Root value={filter} onValueChange={select}>
-        <Tabs.List aria-label="问题主题" className="promptTabs">
+        <Tabs.List ref={trackTab} aria-label="问题主题" className="promptTabs">
           {["精选", "职场", "恋爱", "家庭", "个人", "未来"].map((t) => (
             <Tabs.Trigger key={t} value={t}>
               {t}
@@ -680,7 +795,11 @@ function Dashboard({ data }: { data: HomeData }) {
       {resume && (
         <button data-do="resume" className="zjResume">
           <FileText size={16} />
-          继续上次分析<span>{resume}</span>
+          {data.resumePart ? "继续阅读" : "继续上次分析"}
+          <span>
+            {resume}
+            {data.resumePart ? " · " + data.resumePart : ""}
+          </span>
           <ChevronRight size={15} />
         </button>
       )}
