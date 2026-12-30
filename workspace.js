@@ -1,5 +1,6 @@
 const { archiveId, fromAccount } = require("./edition-check");
 const models = require("./models");
+const { icon } = require("./art");
 const vault = require("./profiles");
 const hosted = ["https:", "http:"].includes(location.protocol);
 let me = { email: "" },
@@ -239,14 +240,15 @@ function saveText(text) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 }
-function account(open, navigate) {
+function account(open, navigate, filters = { query: "", kind: "all" }) {
   if (!me.email) return login();
-  const refresh = () => account(open, navigate);
+  const refresh = () => account(open, navigate, filters);
   panel(
     "我的账号",
     `<div class="wsUser"><b>${esc(me.email)}</b><small>${me.preview ? "本机演示空间 · 仅限虚构数据" : "账号同步 · 人物库与分析记录"}</small></div>
- <div class="bar"><h3>我的报告</h3><button class="link" id="wsRefresh">刷新</button></div>
- <div id="wsList">正在读取…</div>
+ <div class="bar"><h3>我的报告 <small id="wsCount" role="status"></small></h3><button class="link" id="wsRefresh">${icon("rotate", 15)}刷新</button></div>
+ <div class="wsFilters" hidden><label>${icon("search", 17)}<input id="wsQuery" type="search" placeholder="按标题或人物名查找" aria-label="搜索报告标题"></label><select id="wsKind" aria-label="报告类型"><option value="all">全部类型</option><option value="record">分析记录</option><option value="ai">AI 解读</option><option value="library">导入报告</option><option value="book">交互读本</option></select></div>
+ <div id="wsList">正在读取…</div><p id="wsNone" hidden>没找到匹配的报告。<button class="link" id="wsReset">清除筛选</button></p>
  <div class="actions">
  <button class="btn soft sm" id="wsPackage">导入迁移包或人物备份</button>
  <button class="btn soft sm" id="wsGuests">导入浏览器人物</button>
@@ -334,13 +336,58 @@ function account(open, navigate) {
     .then((rows) => {
       if (!target.isConnected) return;
       const all = rows.flat().sort((a, b) => b.updated - a.updated);
+      const category = (r) =>
+        r.kind === "library" && r.id === archiveId ? "book" : r.kind;
+      const types = {
+        book: ["交互读本", "book"],
+        record: ["分析记录", "compass"],
+        ai: ["AI 解读", "spark"],
+        library: ["导入报告", "file"],
+      };
       target.innerHTML =
         all
-          .map(
-            (r, i) =>
-              `<div><button id="wsRead${i}"><b>${esc(r.title)}</b><small>${{ record: "分析", ai: "AI 解读", library: "导入" }[r.kind]} · ${new Date(r.updated).toLocaleString("zh-CN")}</small></button><button class="crumb" id="wsRemove${i}">删除</button></div>`,
-          )
+          .map((r, i) => {
+            const key = category(r),
+              [label, glyph] = types[key];
+            const date = new Date(r.updated).toLocaleDateString("zh-CN", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            });
+            return `<div class="reportRow report-${key}"><button id="wsRead${i}"><span class="reportGlyph">${icon(glyph, 20)}</span><span><b>${esc(r.title)}</b><small>${label} · ${date}</small></span>${icon("diag", 15)}</button><button class="crumb" title="删除这份报告" aria-label="删除报告 ${esc(r.title)}" id="wsRemove${i}">删除</button></div>`;
+          })
           .join("") || "<p>还没有保存的报告。完成分析后可在这里继续查看。</p>";
+      const query = $("wsQuery"),
+        kind = $("wsKind");
+      query.closest(".wsFilters").hidden = !all.length;
+      query.value = filters.query;
+      kind.value = filters.kind;
+      function applyFilters() {
+        filters.query = query.value;
+        filters.kind = kind.value;
+        const term = filters.query.trim().toLowerCase();
+        let count = 0;
+        all.forEach((r, i) => {
+          const show =
+            (filters.kind === "all" || category(r) === filters.kind) &&
+            String(r.title).toLowerCase().includes(term);
+          target.children[i].hidden = !show;
+          if (show) count++;
+        });
+        $("wsCount").textContent =
+          count === all.length
+            ? count + " 份"
+            : count + " / " + all.length + " 份";
+        $("wsNone").hidden = count > 0 || !all.length;
+      }
+      query.oninput = kind.onchange = applyFilters;
+      $("wsReset").onclick = () => {
+        kind.value = "all";
+        query.value = "";
+        applyFilters();
+        query.focus();
+      };
+      applyFilters();
       all.forEach(({ id, kind, rev }, i) => {
         button("wsRead" + i, async () => {
           if (kind === "library" && id === archiveId) {

@@ -1,11 +1,17 @@
 // Adapted from Kitroom Palette, Notice and Panels (see LICENSE).
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { Command } from "cmdk";
 import { Toaster, toast } from "sonner";
-import { Tabs } from "radix-ui";
+import { Tabs, Popover } from "radix-ui";
 import {
   Search,
+  ListTree,
+  RefreshCw,
+  Heart,
+  Compass,
+  BriefcaseBusiness,
+  House,
   UserRound,
   UserRoundSearch,
   Orbit,
@@ -21,10 +27,14 @@ import {
   Users,
   LockKeyhole,
   ArrowRight,
-  RefreshCw,
+  ChevronDown,
+  PenLine,
+  ArrowUp,
+  Check,
   ChevronRight,
   FileText,
 } from "lucide-react";
+import { Bookplate } from "./Bookplates";
 import { Firmament, Seal } from "./Firmament";
 import { DropArea } from "./DropArea";
 const roots = new Map<HTMLElement, Root>();
@@ -167,12 +177,180 @@ export function init() {
     <Toaster position="bottom-right" closeButton richColors />,
   );
 }
+// Resolve the visible headings when opened so switching tabs never leaves a stale index.
+function ChapterMenu({
+  host,
+  labels,
+}: {
+  host: HTMLElement;
+  labels: string[];
+}) {
+  const [items, setItems] = useState<
+    { heading: HTMLElement; label: string; part: string }[]
+  >([]);
+  const [query, filter] = useState("");
+  const [current, setCurrent] = useState(-1);
+  const move = useRef<HTMLElement | null>(null);
+  const bar = useRef<HTMLSpanElement>(null);
+  const book = host.closest<HTMLElement>(".folio")!;
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      if (!bar.current || !book.offsetHeight) return;
+      const top = book.getBoundingClientRect().top;
+      const ratio = Math.max(
+        0,
+        Math.min(1, -top / Math.max(1, book.offsetHeight - innerHeight)),
+      );
+      bar.current.style.transform = "scaleX(" + ratio + ")";
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const resize = new ResizeObserver(schedule);
+    resize.observe(book);
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      resize.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+    };
+  }, [book]);
+  function populate() {
+    const list = Array.from(
+      book.querySelectorAll<HTMLElement>(".folioPart"),
+    ).flatMap((part, i) => {
+      if (part.hidden) return [];
+      const headings = Array.from(part.querySelectorAll<HTMLElement>("h2"));
+      if (headings.length < 2)
+        headings.push(...part.querySelectorAll<HTMLElement>(".folioAnchor h3"));
+      return headings
+        .filter((h) => h.offsetHeight > 0)
+        .map((heading) => ({
+          heading,
+          label: heading.innerText.trim(),
+          part: labels[i],
+        }));
+    });
+    let index = 0;
+    list.forEach(({ heading }, i) => {
+      if (heading.getBoundingClientRect().top <= host.offsetHeight + 120)
+        index = i;
+    });
+    setItems(list);
+    setCurrent(index);
+    filter("");
+  }
+  const show = items.filter((x) =>
+    (x.part + x.label).toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  return (
+    <>
+      <span className="readTrack" ref={bar} aria-hidden />
+      <Popover.Root
+        onOpenChange={(open) => {
+          if (open) populate();
+        }}
+      >
+        <Popover.Trigger className="openChapters" aria-label="本页目录">
+          <ListTree size={17} />
+          <span>目录</span>
+        </Popover.Trigger>
+        <Popover.Portal>
+          <Popover.Content
+            className="chapterPicker"
+            aria-label="本页目录"
+            side="bottom"
+            align="end"
+            collisionPadding={14}
+            sideOffset={9}
+            onOpenAutoFocus={(e) => {
+              if (matchMedia("(pointer: coarse)").matches) {
+                e.preventDefault();
+                (e.target as HTMLElement).focus();
+              }
+            }}
+            onCloseAutoFocus={(e) => {
+              const h = move.current;
+              if (!h) return;
+              move.current = null;
+              e.preventDefault();
+              h.tabIndex = -1;
+              h.focus({ preventScroll: true });
+              const pinned = book.querySelector<HTMLElement>(".cxNav");
+              const pin =
+                pinned &&
+                getComputedStyle(pinned).position === "sticky" &&
+                h.closest(".cxChapter")
+                  ? pinned.offsetHeight
+                  : 0;
+              window.scrollBy({
+                top:
+                  h.getBoundingClientRect().top - host.offsetHeight - pin - 24,
+                behavior: "instant",
+              });
+            }}
+          >
+            <div className="chapterHead">
+              <b>本页目录</b>
+              <Popover.Close
+                onClick={() =>
+                  (move.current =
+                    book.querySelector<HTMLElement>(".folioTop h1"))
+                }
+              >
+                <ArrowUp size={14} />
+                回到开头
+              </Popover.Close>
+            </div>
+            <input
+              type="search"
+              aria-label="查找本页章节"
+              placeholder="查找章节标题"
+              value={query}
+              onChange={(e) => filter(e.target.value)}
+            />
+            <div className="chapterResults">
+              {show.map((item, i) => (
+                <div key={items.indexOf(item)}>
+                  {item.part !== show[i - 1]?.part && (
+                    <small>{item.part}</small>
+                  )}
+                  <Popover.Close
+                    aria-current={
+                      item === items[current] ? "location" : undefined
+                    }
+                    onClick={() => (move.current = item.heading)}
+                  >
+                    {item.label}
+                    <ChevronRight size={14} />
+                  </Popover.Close>
+                </div>
+              ))}
+              {!show.length && <p>没有找到章节，试试更短的词。</p>}
+            </div>
+          </Popover.Content>
+        </Popover.Portal>
+      </Popover.Root>
+    </>
+  );
+}
+
 export function panels(
   host: HTMLElement,
   labels: string[],
   value: number,
   change: (i: number) => void,
 ) {
+  const glyphs: Record<string, typeof Orbit> = {
+    全部分析: Sparkles,
+    性格与优势: UserRound,
+    事业与收入: BriefcaseBusiness,
+    亲密关系: Heart,
+    家庭相处: House,
+    未来选择: Compass,
+  };
   function Panels() {
     return (
       <Tabs.Root
@@ -180,16 +358,26 @@ export function panels(
         onValueChange={(v) => change(Number(v))}
       >
         <Tabs.List className="segments" aria-label="切换内容">
-          {labels.map((s, i) => (
-            <Tabs.Trigger value={String(i)} key={s}>
-              {s}
-            </Tabs.Trigger>
-          ))}
+          {labels.map((s, i) => {
+            const Icon = host.id === "scopeTabs" ? glyphs[s] : undefined;
+            return (
+              <Tabs.Trigger value={String(i)} key={s}>
+                {Icon && <Icon size={17} aria-hidden />}
+                {s}
+              </Tabs.Trigger>
+            );
+          })}
         </Tabs.List>
       </Tabs.Root>
     );
   }
-  mount(host, <Panels />);
+  mount(
+    host,
+    <>
+      <Panels />
+      {host.id === "folioTabs" && <ChapterMenu host={host} labels={labels} />}
+    </>,
+  );
 }
 type Profile = { name: string; id: string; group: string; city: string };
 type HomeData = {
@@ -198,6 +386,7 @@ type HomeData = {
   personalHref?: string;
   people: Profile[];
   resume?: string;
+  questions: HomeData["topics"];
   topics: { id: number; label: string; text: string }[];
 };
 export function header(active: string, logo: string, account = "") {
@@ -236,12 +425,15 @@ export function header(active: string, logo: string, account = "") {
       </nav>
       <div className="actions">
         <button
-          className="loupe"
+          className="loupe siteSearch"
           title="搜索人物、操作与知识卡 ⌘ K"
           data-do="find"
           aria-label="搜索"
         >
-          <Search size={19} />
+          <Search size={17} />
+          <span className="keyTip">
+            搜索 <kbd>⌘ K</kbd>
+          </span>
         </button>
         <button
           className="loupe"
@@ -268,10 +460,156 @@ export function header(active: string, logo: string, account = "") {
     </>,
   );
 }
-function Dashboard({ data }: { data: HomeData }) {
-  const { people, topics, resume } = data;
-  const logged = document.body.classList.contains("hasAccount");
+function Samples() {
+  return (
+    <Popover.Root>
+      <Popover.Trigger className="exampleMenu">
+        <BookOpen size={15} />
+        示例报告
+        <ChevronDown size={14} />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          className="exampleChoices"
+          aria-label="示例报告"
+          align="end"
+          sideOffset={8}
+          collisionPadding={14}
+        >
+          {[
+            ["personalDemo", "人物详解", "星盘、八字与性格"],
+            ["demo", "交叉验证", "从多个角度看同一个问题"],
+            ["pairdemo", "双人合盘", "相处、分歧与解决办法"],
+          ].map(([key, name, caption], i) => (
+            <Popover.Close asChild key={key}>
+              <button data-do={key}>
+                <Seal index={i} />
+                <span>
+                  <b>{name}</b>
+                  <small>{caption}</small>
+                </span>
+                <ChevronRight size={15} />
+              </button>
+            </Popover.Close>
+          ))}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+function PromptDesk({ data }: { data: HomeData }) {
   const [draft, write] = useState("");
+  const [previous, remember] = useState<string | null>(null);
+  const [filter, select] = useState("精选");
+  const input = useRef<HTMLTextAreaElement>(null);
+  const choices =
+    filter === "精选"
+      ? data.topics
+      : data.questions.filter((x) => x.label === filter);
+  const fill = (text: string) => {
+    remember(draft || null);
+    write(text);
+    input.current?.focus({ preventScroll: true });
+    if (input.current && input.current.getBoundingClientRect().top < 110)
+      input.current.scrollIntoView({ block: "center" });
+  };
+  return (
+    <section className="promptDesk">
+      <div className="zjRow">
+        <h2>写下你的困惑</h2>
+        {previous !== null ? (
+          <button
+            onClick={() => {
+              write(previous);
+              remember(null);
+              input.current?.focus();
+            }}
+          >
+            撤销替换
+          </button>
+        ) : filter === "精选" ? (
+          <button data-do="rotate">
+            <RefreshCw size={14} />
+            换一组
+          </button>
+        ) : (
+          <span className="penStar">
+            <PenLine size={18} />
+          </span>
+        )}
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (draft.trim()) data.submitQuestion(draft.trim());
+          else input.current?.focus();
+        }}
+      >
+        <textarea
+          ref={input}
+          aria-label="写下你的问题"
+          maxLength={1200}
+          placeholder="最近有什么事，让你拿不定主意？"
+          value={draft}
+          onChange={(e) => write(e.target.value)}
+          onKeyDown={(e) => {
+            if (
+              !e.nativeEvent.isComposing &&
+              e.key === "Enter" &&
+              (e.metaKey || e.ctrlKey)
+            ) {
+              e.preventDefault();
+              e.currentTarget.form?.requestSubmit();
+            }
+          }}
+        />
+        <div>
+          <small>
+            {draft.length
+              ? draft.length + " / 1200"
+              : "可从下面选一句，再改成自己的话"}
+          </small>
+          <button
+            aria-label="继续提问"
+            title="继续提问，下一步可关联人物"
+            disabled={!draft.trim()}
+          >
+            <ArrowUp size={17} />
+          </button>
+        </div>
+      </form>
+      <Tabs.Root value={filter} onValueChange={select}>
+        <Tabs.List aria-label="问题主题" className="promptTabs">
+          {["精选", "职场", "恋爱", "家庭", "个人", "未来"].map((t) => (
+            <Tabs.Trigger key={t} value={t}>
+              {t}
+            </Tabs.Trigger>
+          ))}
+        </Tabs.List>
+        <Tabs.Content value={filter} className="promptList" key={filter}>
+          {choices.map(({ text, id }) => (
+            <button
+              key={id}
+              onClick={() => fill(text)}
+              aria-pressed={draft === text}
+            >
+              <span>{text}</span>
+              {draft === text ? (
+                <Check size={15} />
+              ) : (
+                <ArrowUpRight size={15} />
+              )}
+            </button>
+          ))}
+        </Tabs.Content>
+      </Tabs.Root>
+    </section>
+  );
+}
+function Dashboard({ data }: { data: HomeData }) {
+  const { people, resume } = data;
+  const logged = document.body.classList.contains("hasAccount");
+
   const read = data.personal || data.personalHref;
   const label = read ? "我的完整分析" : "开始个人分析";
   return (
@@ -314,21 +652,28 @@ function Dashboard({ data }: { data: HomeData }) {
           </div>
         </div>
       </section>
+      <div className="folioHeading">
+        <h2>开始解读</h2>
+        <i aria-hidden="true" />
+        <Samples />
+      </div>
       <div className="zjShortcuts">
         {[
-          ["person", "知己", "分析自己", "性格、天赋和人生方向"],
-          ["other", "知彼", "分析他人", "表达方式与内心需要"],
-          ["duo", "之间", "双人合盘", "相处默契与分歧解法"],
-          ["ask", "问知", "有事想问", "理清困惑，找到下一步"],
+          ["person", "知己", "分析自己", "看性格与天赋"],
+          ["other", "知彼", "分析他人", "理解对方的需要"],
+          ["duo", "之间", "双人合盘", "读懂彼此的差异"],
+          ["ask", "问知", "有事想问", "理清眼前的选择"],
         ].map(([action, name, purpose, detail], i) => (
           <button key={action} className={"zjWay way" + i} data-do={action}>
-            <Seal index={i} />
+            <Bookplate type={i} />
             <span>
-              <strong>{name}</strong>
-              <em>{purpose}</em>
+              <em>{name}</em>
+              <strong>{purpose}</strong>
               <small>{detail}</small>
             </span>
-            <ArrowUpRight size={16} />
+            <i className="turnArrow">
+              <ArrowRight size={16} />
+            </i>
           </button>
         ))}
       </div>
@@ -343,6 +688,9 @@ function Dashboard({ data }: { data: HomeData }) {
         <section className="zjProfiles">
           <div className="zjRow">
             <h2>人物档案</h2>
+            {people.length > 0 && (
+              <span className="shelfCount">{people.length}</span>
+            )}
             <button data-do="people">
               查看全部
               <ArrowRight size={14} />
@@ -377,12 +725,13 @@ function Dashboard({ data }: { data: HomeData }) {
           ) : (
             <div className="zjEmpty">
               <button data-do="addnew">
-                <span>
-                  <Plus size={21} />
+                <span className="firstFile">
+                  <Seal index={0} />
+                  <Plus size={16} />
                 </span>
                 <div>
                   <b>添加第一位人物</b>
-                  <small>保存一次资料，随时分析或合盘</small>
+                  <small>只需昵称和性别，之后可随时补资料</small>
                 </div>
                 <ChevronRight size={17} />
               </button>
@@ -398,60 +747,51 @@ function Dashboard({ data }: { data: HomeData }) {
             {!logged && <button data-do="account">登录同步</button>}
           </p>
         </section>
-        <section className="zjAsk">
-          <div className="zjRow">
-            <h2>从一个问题开始</h2>
-            <button data-do="rotate">
-              <RefreshCw size={14} />
-              换一组
-            </button>
-          </div>
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              data.submitQuestion(draft.trim());
-            }}
-          >
-            <MessagesSquare size={18} />
-            <input
-              aria-label="写下你的问题"
-              maxLength={1200}
-              placeholder="写下最近让你纠结的一件事…"
-              value={draft}
-              onChange={(e) => write(e.target.value)}
-            />
-            <button aria-label="继续提问" title="继续提问">
-              <ArrowRight size={18} />
-            </button>
-          </form>
-          <div className="zjQuestions">
-            {topics.map(({ id, label, text }) => (
-              <button key={id} data-do={"topic-" + id}>
-                <small>{label}</small>
-                <span>{text}</span>
-                <ChevronRight size={15} />
-              </button>
-            ))}
-          </div>
-        </section>
-      </div>
-      <div className="zjSamples">
-        <button data-do="personalDemo">
-          <Sparkles size={15} />
-          个人解读示例
-        </button>
-        <button data-do="demo">
-          <BookOpen size={15} />
-          交叉验证示例
-        </button>
-        <button data-do="pairdemo">
-          <Orbit size={15} />
-          双人合盘示例
-        </button>
+        <PromptDesk data={data} />
       </div>
     </>
   );
 }
 export function home(data: HomeData) {
   mount(document.getElementById("home")!, <Dashboard data={data} />);
+}
+
+export function windowArt(host: HTMLElement, type: number) {
+  mount(host, <Bookplate type={type} />);
+}
+export function readingTools(host: HTMLElement, linked: boolean) {
+  const tools = [
+    ["again", "修改资料", PenLine],
+    ["keep", linked ? "保存档案" : "存入人物库", UserRound],
+    ["save", "保存记录", FileText],
+    ["bookDownload", "下载可打印报告", BookOpen],
+    ["export", "导出 Markdown", FolderOpen],
+  ] as const;
+  mount(
+    host,
+    <Popover.Root>
+      <Popover.Trigger className="btn sm">
+        报告工具
+        <ChevronDown size={15} />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content
+          className="toolPaper"
+          aria-label="报告工具"
+          align="end"
+          sideOffset={8}
+          collisionPadding={12}
+        >
+          {tools.map(([id, label, Icon]) => (
+            <Popover.Close asChild key={id}>
+              <button data-do={id}>
+                <Icon size={16} />
+                {label}
+              </button>
+            </Popover.Close>
+          ))}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>,
+  );
 }

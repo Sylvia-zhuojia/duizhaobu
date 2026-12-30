@@ -136,7 +136,16 @@ function scopeChange(scene) {
     );
 }
 function scopeUI() {
-  $("scopeHint").hidden = !isAll();
+  const descriptions = {
+    全部: "先看个人特点，再读事业、感情、家庭和未来选择。",
+    个人: "看看哪些事你做起来更顺手，以及压力下的反应。",
+    职场: "看看适合的分工、沟通方式和收入选择。",
+    恋爱: "看彼此需要怎样的回应，以及分歧出现时怎样说清楚。",
+    家庭: "看看关心、责任和个人空间该怎样分配。",
+    未来: "梳理选择的得失，以及未来半年可以先做的小尝试。",
+  };
+  $("scopeHint").querySelector("span").textContent =
+    descriptions[d.scene] || descriptions.全部;
   $("entry").querySelector('[data-do="run"]').innerHTML =
     (isAll() ? "查看全部分析" : "查看人物分析") + icon("arrow");
 }
@@ -173,6 +182,7 @@ async function home() {
       personal: !!DB.editions?.length,
       personalHref: DB.personalHref,
       topics,
+      questions: entries.map(([, label, text], id) => ({ id, label, text })),
       submitQuestion: (text) => fresh("ask", undefined, false, text),
       people: roster,
       resume: d
@@ -556,6 +566,16 @@ const intro = () =>
       : "知己 · 分析自己"
     : "问知 · 有事想问";
 const matchHabits = () => d.habits.some((i) => i >= 0);
+function reflectHabits() {
+  const count = d.habits.filter((v) => v >= 0).length;
+  $("habitProgress").innerHTML =
+    `已选 ${count} / ${prompts.length}<span aria-hidden="true">${d.habits.map((v) => (v >= 0 ? "<i class=filled></i>" : "<i></i>")).join("")}</span>`;
+  document
+    .querySelectorAll(".habitForm .interview button")
+    .forEach((b) =>
+      b.setAttribute("aria-pressed", String(b.classList.contains("pick"))),
+    );
+}
 function entry() {
   kit.clear($("entry"));
   const pers = mode();
@@ -563,7 +583,7 @@ function entry() {
   $("entry").innerHTML =
     `<div class="bar">${libraryReturn ? crumb(pairing ? "duo" : "people", pairing ? "返回合盘" : "返回人物库") : crumb("home", "返回工作台")}<div class="actions">${pers ? btn("switch", "切换人物", "user", "btn sm") : btn("attach", d.people[0]?.bio?.name ? "切换人物" : "关联人物", "user", "btn soft sm")}${btn("save", "保存记录", "save", "btn sm")}</div></div>
  ${!pers && d.people[0]?.bio?.name ? '<div class="flex space"><span class="badge">已关联 · ' + esc(d.people[0].bio.name) + "</span>" + btn("detach", "取消关联", "close", "link") + "</div>" : ""}
- <div class="heading"><h1>${libraryReturn ? (activeProfile ? "编辑人物" : "添加人物") : intro()}</h1><p>${pers && libraryReturn ? "填写昵称并选择性别即可保存。可随时回来补充习惯和排盘。" : pers && d.other ? "先征得对方同意，再填对方提供的资料。不清楚的地方可以留空。" : pers ? "选习惯、填测评或导入排盘，有一项就能开始。只用这次选择的资料。" : "只写一句就可以。你还可以补充最近发生的事。"}</p></div>
+ <div class="heading inkTitle"><div class="windowMark"></div><div><h1>${libraryReturn ? (activeProfile ? "编辑人物" : "添加人物") : intro()}</h1><p>${pers && libraryReturn ? "填写昵称并选择性别即可保存。可随时回来补充习惯和排盘。" : pers && d.other ? "先征得对方同意，再填对方提供的资料。不清楚的地方可以留空。" : pers ? "选习惯、填测评或导入排盘，有一项就能开始。只用这次选择的资料。" : "只写一句就可以。你还可以补充最近发生的事。"}</p></div></div>
  ${
    pers
      ? `<div class="panel bioForm"><div class="cols"><label class="field">怎么称呼这个人？<input id="nickname" maxlength="40" placeholder="${libraryReturn ? "请输入昵称" : "自己或昵称，选填"}" value="${esc(d.name)}"></label><div class="field audience"><b>分析对象</b><div class="pills">${["我自己", "其他人"].map((t, i) => btn("subject-" + i, t, "", "pill" + (!!d.other === !!i ? " pick" : ""))).join("")}</div></div></div>
@@ -571,7 +591,7 @@ function entry() {
  ${libraryReturn ? `<div class="metaForm"><div class="cols"><label class="field">分组<input id="detailGroup" value="${esc(recordFields.group)}" maxlength="40" placeholder="家人、同事、朋友…"></label><label class="field">出生城市<input id="detailCity" value="${esc(recordFields.city)}" maxlength="80" placeholder="仅备注，不改变排盘"></label></div><div class="cols"><label class="field">公历生日（选填）<input type="date" id="detailBirthday" value="${esc(recordFields.birthday)}"></label><label class="field">私人备注<input id="detailNote" value="${esc(recordFields.note)}" maxlength="1000" placeholder="仅在人物库中保留"></label></div></div>` : ""}
  <b class="scopeLabel">最想了解什么？</b><div id="scopeTabs"></div><div class="scopeHint" id="scopeHint">${icon("spark", 18)}<span>先讲最有个人特点的反差，再看天赋、适合的工作和赚钱方式、爱情、家庭与未来半年的选择。</span></div>
  ${d.other ? `<label class="space flex"><input style="width:auto" type="checkbox" id="consent" ${d.consent ? "checked" : ""}>对方已同意我使用这些资料</label><small>如果对方没有同意，可以去“问知”只聊自己的经历。</small>` : ""}</div>
- <div class="panel habitForm"><div class="bar"><h2>平时更像哪一种？</h2><small>只选了解的，再点一次可取消</small></div>
+ <div class="panel habitForm"><div class="bar"><h2>平时更像哪一种？</h2><span role="status" id="habitProgress"></span></div><small>只选了解的，再点一次可取消。</small>
  ${prompts.map(([q, opts], i) => `<div class="interview"><b>${q}</b><div class="pills">${opts.map((t, j) => btn("habit-" + i + "-" + j, t, d.habits[i] === j ? "check" : "", "pill" + (d.habits[i] === j ? " pick" : ""))).join("")}</div></div>`).join("")}</div>`
      : `<div class="panel"><textarea id="asktext" class="heroInput" maxlength="1200" aria-label="你的问题" placeholder="比如，同事一找我帮忙，我就不好意思拒绝。怎么开口才好？">${esc(d.question)}</textarea>
  <div class="bar below"><div class="pills">${["自动识别", ...askScenes].map((t, i) => btn("scene-" + i, t, "", "pill" + ((d.auto ? i === 0 : t === d.scene) ? " pick" : ""))).join("")}</div><small id="chars">${d.question.length} / 1200</small></div>
@@ -582,7 +602,12 @@ function entry() {
  ${pers && libraryReturn ? `<div class="bar space permitNote"><small>${ws.user ? "保存到当前账号，可跨设备查看。" : "仅保存在本机。"}请先取得本人同意。</small>${activeProfile ? btn("cloneprofile", "另存为新人物", "plus", "link") : ""}</div>` : ""}
  <div class="bar submitrow floatingActions">${pers ? btn("keep", activeProfile ? "保存到人物库" : "存入人物库", "save", libraryReturn ? "btn main" : "btn") : ws.user ? "<small>完成后保存到当前账号</small>" : "<small>问题仅在本机处理</small>"}${btn("run", (pers ? "查看人物分析" : "帮我理一理") + icon("arrow"), null, libraryReturn ? "btn" : "btn main big")}</div>
  ${pers ? "" : `<h2 class="space">不知道怎么问？</h2>${groups[rotation].map((i) => `<button class="listbtn" data-do="fill-${i}">${tile(symbol[entries[i][1]], colors[entries[i][1]])}<span>${entries[i][2]}</span>${icon("diag")}</button>`).join("")}`}`;
+  kit.windowArt(
+    $("entry").querySelector(".windowMark"),
+    pers ? (d.other ? 1 : 0) : 3,
+  );
   if (pers) {
+    reflectHabits();
     $("nickname").oninput = (e) => change("name", e.target.value);
     $("detailGender").onchange = () => {
       change("gender", genderField.read($("detailGender")));
@@ -968,8 +993,9 @@ function personalBook(o, all = false) {
     `<div class="folioBody"><div class="actions space">${btn("facts", "记录一次经历", "plus", "btn sm")}${btn("editor", "补充资料或双人对照", "plus", "btn soft sm")}</div></div>`;
   const target = $("result");
   target.className = "wrap page";
-  target.innerHTML = `<div class="bar tools">${crumb("home", "回工作台")}<div class="actions">${btn("switch", "切换人物", "user", "link")}${btn("again", "修改资料", "back", "link")}${btn("keep", activeProfile ? "保存档案" : "存入人物库", "save", "btn soft sm")}${btn("save", "保存记录", "save", "btn sm") + btn("bookDownload", "下载报告", "file", "btn main sm")}</div></div>${isAll() ? "" : btn("all", "查看全部分析", "spark", "btn soft space")}${switcher}${bookView.render(o, title, blocks, true)}
+  target.innerHTML = `<div class="bar tools">${crumb("home", "回工作台")}<div class="actions">${btn("switch", "切换人物", "user", "link")}<div id="readingTools"></div></div></div>${isAll() ? "" : btn("all", "查看全部分析", "spark", "btn soft space")}${switcher}${bookView.render(o, title, blocks, true)}
  <div class="bar submitrow"><div class="actions">${btn("editor", "补充资料", "plus", "link")}${btn("copy", "复制给 Skill", "copy", "link")}</div><div class="actions">${btn("save", "保存记录", "save", "btn sm") + btn("export", "导出 Markdown", "file", "btn sm")}${btn("bookDownload", "下载可打印报告", "save", "btn main")}</div></div>`;
+  kit.readingTools($("readingTools"), !!activeProfile);
   const track = bookView.trackChapters(target);
   const selectTab = (i) => {
     if (active) editionTab = tabs[i];
@@ -1995,6 +2021,7 @@ async function go(k) {
   }
   if (action === "topic") return fresh("ask", Number(id));
   if (action === "subject") {
+    if (!!d.other === (id === "1")) return;
     change("other", id === "1");
     d.consent = false;
     return refresh();
@@ -2015,13 +2042,14 @@ async function go(k) {
   if (action === "habit") {
     d.habits[id] = d.habits[id] === Number(j) ? -1 : Number(j);
     dirty = true;
-    const parent = $("entry").querySelectorAll(".interview")[id];
+    const parent = $("entry").querySelectorAll(".habitForm .interview")[id];
     parent.querySelectorAll("button").forEach((b, i) => {
       let v = d.habits[id] === i;
       b.classList.toggle("pick", v);
       b.setAttribute("aria-pressed", v);
       b.innerHTML = (v ? icon("check") : "") + prompts[id][1][i];
     });
+    reflectHabits();
     return;
   }
   if (action === "scene") {
@@ -2336,13 +2364,14 @@ async function peoplePage() {
   const options = [...new Set(roster.map((x) => x.group).filter(Boolean))];
   if (!options.includes(groupFilter)) groupFilter = "";
   $("people").innerHTML =
-    `<div class="bar heading"><div><h1>${pairing ? "之间 · 双人合盘" : "知库 · 人物档案"}</h1><p>${pairing ? "选择两个人和关系，了解彼此的差异与相处方式。" : "按人物保存资料，随时查看和切换。"}</p></div><div class="actions">${pairing ? btn("pairdemo", "查看合盘示例", "spark", "btn soft") : btn("backup", "备份人物库", "save") + btn("duo", "双人合盘", "spark", "btn soft")}</div></div>
+    `<div class="bar heading"><div class="inkTitle"><div class="windowMark"></div><div><h1>${pairing ? "之间 · 双人合盘" : "知库 · 人物档案"}</h1><p>${pairing ? "选择两个人和关系，了解彼此的差异与相处方式。" : "按人物保存资料，随时查看和切换。"}</p></div></div><div class="actions">${pairing ? btn("pairdemo", "查看合盘示例", "spark", "btn soft") : btn("backup", "备份人物库", "save") + btn("duo", "双人合盘", "spark", "btn soft")}</div></div>
  <div class="panel combine" ${pairing ? "" : "hidden"}><div class="bar"><h2>选择合盘对象</h2><div class="actions">${DB.editions?.map((e, i) => (e.pairStudy ? btn("preset-" + i, "选用 " + e.pairStudy.people.map((p) => esc(p.bio.name)).join(" 和 "), "user", "btn soft sm") : "")).join("") || ""}</div></div>
  <div class="lineJoin"><div id="seats"></div></div>
  <h2 id="relationLabel">02　B 是 A 的谁</h2><div id="relation" role="radiogroup" aria-labelledby="relationLabel" class="relChooser rdRelations">${rd.choices("pair-kind", rel)}</div><div id="pairDirection" hidden></div>
  <div class="bar"><div><label class="consent"><input id="agree" type="checkbox">双方都同意本次合盘</label><small id="pairHint" aria-live="polite"></small></div><button class="btn main big" id="merge" data-do="merge" disabled>开始合盘</button></div></div>
  <div class="bar rosterTools"><h2 id="vcount"></h2><div class="actions"><input id="vsearch" type="search" aria-label="搜索人物" placeholder="搜索昵称、城市、生日或备注" value="${esc(filterText)}"><select id="groupFilter" aria-label="筛选分组">${op("", "全部分组") + options.map((t) => op(t, t, groupFilter)).join("")}</select><div id="layout"></div></div></div><div class="cards space ${layout ? "asList" : ""}" id="vlist"></div><button id="moreCards" class="btn space">再显示 24 人</button>
  <p class="note muted">${ws.user ? "人物档案保存到当前邮箱账号，其他设备重新打开人物库即可查看。" : "档案仅保存在此浏览器，未加密。移动文件或清理浏览器前，请备份。"}导入备份会跳过已有编号。</p>`;
+  kit.windowArt($("people").querySelector(".windowMark"), pairing ? 2 : 1);
   $("relation").onchange = (e) => {
     rel = e.target.value;
     $("agree").checked = false;
