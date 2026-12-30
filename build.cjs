@@ -6,6 +6,7 @@ let read = (x) => fs.readFileSync(x, "utf8"),
 let a = json("cards"),
   b = json("cn/cards"),
   data = {
+    floating: require("./kit/floating-assets.cjs")(),
     cards: a.cards.concat(b.cards),
     refs: { ...a.refs, ...b.refs },
     demo: json("cn/example"),
@@ -70,6 +71,7 @@ fs.writeFileSync(
         read("relation-ui.css") +
         read("dawn.css") +
         read("interaction.css") +
+        read("kit/floating.css") +
         "</style>",
     ) +
     "<script>const DB=" +

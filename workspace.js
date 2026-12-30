@@ -663,6 +663,15 @@ function ai(d, materials, multi = false) {
   });
 }
 module.exports = {
+  get available() {
+    return hosted && me.enabled && !me.offline;
+  },
+  requestCode: (email) => api("code", { email }),
+  signIn: (email, code) => api("login", { email, code }),
+  async logout() {
+    await api("logout");
+    location.reload();
+  },
   revision: (id) => revs.get(id) || 0,
   migrate,
   init,

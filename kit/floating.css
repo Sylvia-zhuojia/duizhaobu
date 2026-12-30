@@ -1,0 +1,92 @@
+#floatingHome {
+  display: none;
+}
+body.floatingActive {
+  background: #faf6ed;
+}
+body.floatingActive > header,
+body.floatingActive #home > :not(.zjShelf),
+body.floatingActive:has(#floatingHome.gate) #home,
+body.floatingActive:has(#floatingHome.gate) > footer {
+  display: none !important;
+}
+body.floatingActive > main {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+}
+body.floatingActive #floatingHome {
+  display: block;
+}
+body.floatingActive #home {
+  min-height: 0;
+  margin: 0 auto;
+  padding-block: 24px;
+}
+body.floatingReady:not(.floatingActive) {
+  background:
+    radial-gradient(ellipse at 20% 0, #edf5ec, transparent 55%),
+    radial-gradient(ellipse at 90% 15%, #f5edfa, transparent 56%), #faf6ed;
+}
+.floatingReady #top .quickExit {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  border-radius: 30px;
+  padding-inline: 12px;
+}
+.floatingReady #top .actions {
+  flex-wrap: nowrap;
+}
+@media (max-width: 1140px) {
+  .floatingReady #top .siteSearch .keyTip,
+  .floatingReady #top .wsAccount span {
+    display: none;
+  }
+}
+@media (max-width: 730px) {
+  body.floatingReady:not(.floatingActive) {
+    background: #faf6ed;
+  }
+  .floatingReady #top .actions {
+    gap: 5px;
+  }
+  .floatingReady #top .quickExit {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+  .floatingReady #top .quickExit svg {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .floatingReady #top .actions {
+    margin-left: auto;
+    gap: 3px;
+  }
+  .floatingReady #top .actions .btn.main {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+    border-radius: 50%;
+  }
+  .floatingReady #top .actions .btn.main svg {
+    display: block;
+  }
+}
+@media (max-width: 370px) {
+  .floatingReady #top .actions button.loupe {
+    width: 25px;
+  }
+  .floatingReady #top .brand img {
+    width: 26px;
+    height: 26px;
+  }
+  .floatingReady #top .zjMark {
+    font-size: 13px;
+  }
+}

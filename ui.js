@@ -73,6 +73,7 @@ const person = () => d.people[idx],
 const kit = require("./kit/Kitroom.tsx");
 kit.init();
 const ws = require("./workspace");
+let floatingHome;
 function msg(t) {
   if ($("chart").open) {
     $("chartOut").textContent = t;
@@ -202,7 +203,10 @@ async function home(refreshRoster = true) {
   if (!refreshRoster) return;
   try {
     await fetchRoster();
-    if (screen === "home") paint();
+    if (screen === "home") {
+      paint();
+      floatingHome?.refresh(roster);
+    }
   } catch {}
 }
 let category = 0,
@@ -368,7 +372,14 @@ function page(k) {
       storeReport(controls);
   }
 
-  if (k === "home") home();
+  document.body.classList.toggle(
+    "floatingActive",
+    !!floatingHome && k === "home",
+  );
+  if (k === "home") {
+    floatingHome?.show();
+    home();
+  }
   if (k === "library") {
     kit.clear($("categories"));
     kit.panels($("categories"), categories, category, (i) => {
@@ -1650,7 +1661,7 @@ $("book").onchange = () => {
     .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
 };
 $("book").onchange();
-function view(c, w) {
+function chartChoices(c, w, all) {
   let choices = [];
   for (let plan of c.方案 || [])
     for (let z of plan.紫微) {
@@ -1674,7 +1685,7 @@ function view(c, w) {
       let add = (n, system = 2) =>
         n + (find(n, system) ? "〔" + find(n, system).id + "〕" : "");
       const focuses = full.areas
-        .filter((a) => isAll() || a[0] === d.scene)
+        .filter((a) => all || a[0] === d.scene)
         .map((a) => a[2]);
       const focus = focuses[0],
         palace = z.十二宫.find((i) => i.宫 === focus);
@@ -1726,7 +1737,7 @@ function view(c, w) {
           an +
           "”。" +
           (plain[find(an, 1)?.id] || ""),
-        isAll()
+        all
           ? "紫微会一起看命宫、官禄、夫妻、田宅和迁移，分别用来讨论五个生活方面。"
           : "紫微里，这次先看“" +
             focus +
@@ -1750,6 +1761,10 @@ function view(c, w) {
           (plan.紫微.length > 1 ? "，闰月" + z.闰法 : ""),
       });
     }
+  return choices;
+}
+function view(c, w) {
+  const choices = chartChoices(c, w, isAll());
   $("chartOut").innerHTML =
     "<hr>" +
     (choices.length
@@ -1916,6 +1931,21 @@ async function storeReport(container) {
   }
 }
 async function go(k) {
+  if (k === "logout") return ws.logout().catch((e) => msg(e.message));
+  if (k.startsWith("liveIndex-")) {
+    category = Number(k.slice(10));
+    $("chapter").value = $("query").value = "";
+    return page("library");
+  }
+  if (
+    k === "addnew" &&
+    floatingHome &&
+    ["home", "people"].includes(screen) &&
+    !(screen === "people" && pairing)
+  ) {
+    page("home");
+    return floatingHome.add();
+  }
   if (k === "account") {
     if (
       !ws.user &&
@@ -3247,7 +3277,99 @@ function showPair() {
   page("result");
 }
 
-ws.init().then(() => {
+function intakeChoices(s) {
+  if (s.unknown) return [];
+  const c = one({
+    date: s.date,
+    time: s.time,
+    exact: true,
+    gender: s.sex === "其他" ? undefined : s.sex,
+  });
+  return chartChoices(c, null, true);
+}
+async function saveIntake(s, plan) {
+  const rows = empty().rows;
+  const choice = s.choices[Number(plan)];
+  if (choice)
+    choice.items.forEach((basis, i) => {
+      if (basis)
+        rows[i].basis = basis + "（" + choice.summary.split(" ｜ ")[0] + "）";
+    });
+  if (s.mbti) rows[3].basis = s.mbti + "〔MB-" + s.mbti + "〕";
+  const talents = s.talents
+    .split(/[、,，;；\n]+/)
+    .map((v) => v.trim())
+    .filter(Boolean);
+  if (talents.length > 5) throw Error("请按报告顺序填写前五项优势。");
+  rows[4].basis = talents
+    .map((v) => {
+      const item = DB.cards.find(
+        (c) => c.id.startsWith("CS-") && c.title.split(" ")[0] === v,
+      );
+      if (!item)
+        throw Error("未匹配到「" + v + "」，请填写报告中的中文优势名称。");
+      return v + "〔" + item.id + "〕";
+    })
+    .join("、");
+  const name = s.name.trim();
+  await fetchRoster();
+  if (
+    roster.some((v) => v.name === name) &&
+    !(await verify("已有同名人物，确认另建一份档案吗？"))
+  )
+    return;
+  const p = vault.create({
+    name,
+    gender: s.sex,
+    group: s.group,
+    birthday: s.date,
+    city: s.city.trim(),
+    other: s.group !== "自己",
+    note: [
+      s.unknown ? "出生时间未知" : "出生时间 " + s.time + "（东八区）",
+      s.now.trim() ? "常住地 " + s.now.trim() : "",
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    rows,
+    sky: choice?.sky,
+  });
+  await vault.write([p]);
+  roster.unshift(p);
+  return p;
+}
+ws.init().then(async () => {
+  if (ws.available)
+    floatingHome = require("./kit/floating")({
+      ws,
+      go,
+      notify: msg,
+      save: saveIntake,
+      choices: intakeChoices,
+      readTarget: () =>
+        d
+          ? ["继续阅读", "resume"]
+          : DB.editions?.length
+            ? ["我的完整分析", "myReading"]
+            : ["添加人物", "addnew"],
+      async pick(done) {
+        await fetchRoster();
+        kit.palette(
+          [
+            ...personOptions("atlas"),
+            {
+              id: "addnew",
+              icon: "addnew",
+              name: "添加人物",
+              sub: "建立新档案",
+            },
+          ],
+          "选择人物",
+          false,
+          (id) => (id === "addnew" ? go(id) : done(personAt(id.slice(6)))),
+        );
+      },
+    });
   if (location.hash === "#pair-start") {
     pairing = true;
     peoplePage().then(() => {
@@ -3255,5 +3377,19 @@ ws.init().then(() => {
       if (n >= 0 && $("seats")) go("preset-" + n);
     });
   } else if (DB.editions?.length && !ws.user) openEdition(0);
-  else page("home");
+  else {
+    page("home");
+    if (ws.user && floatingHome)
+      try {
+        const welcome = sessionStorage.getItem("zj-welcome");
+        sessionStorage.removeItem("zj-welcome");
+        if (
+          welcome &&
+          !DB.editions?.length &&
+          !(await fetchRoster()).length &&
+          screen === "home"
+        )
+          floatingHome.add(true);
+      } catch {}
+  }
 });

@@ -5,6 +5,7 @@ import { Command } from "cmdk";
 import { Toaster, toast } from "sonner";
 import { Tabs, Popover } from "radix-ui";
 import {
+  LogOut,
   Search,
   ListTree,
   RefreshCw,
@@ -558,7 +559,7 @@ export function header(active: string, logo: string, account = "") {
         >
           <FolderOpen size={19} />
         </button>
-        <button className="btn main" data-do="addnew">
+        <button className="btn main" data-do="addnew" aria-label="添加人物">
           <Plus size={16} />
           添加人物
         </button>
@@ -571,6 +572,16 @@ export function header(active: string, logo: string, account = "") {
           <UserRound size={17} />
           <span>{account ? "我的账号" : "登录"}</span>
         </button>
+        {account && (
+          <button
+            className="btn quickExit"
+            data-do="logout"
+            aria-label="退出登录"
+          >
+            <LogOut size={16} />
+            退出
+          </button>
+        )}
       </div>
     </>,
   );

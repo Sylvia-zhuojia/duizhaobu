@@ -128,5 +128,8 @@ const media={linkArt,mailArt,views:tones.map((_,i)=>landscape(i)),books:tones.ma
 gilt:svg(1360,840,dots(130,1360,840,'#c88d45',29)+[[432,172],[266,389],[1038,347],[1187,659],[420,679],[759,99],[906,248],[112,317],[748,652]].map(([x,y],i)=>star(x,y,i%3+4,'#c3954f')).join('')),
 light:svg(1360,840,rep(5,k=>stroked(`M-100 ${345+k*32} Q340 ${704+k*25} 731 ${436+k*22} T1510 ${412+k*45}`,'#ffffff',k===0?1.9:.8,'opacity=".55"'))+dots(120,1360,840,'#ffffff',4)),
 gem:[0,1,2].map(i=>svg(130,130,at(65,65,ring(0,0,60,'#c8a363',1)+rays(80,56,n=>n%5?54:49,'#b98e47')+ring(0,0,42,'#bb914a',1)+star(0,-60,6,'#ac8041')+star(0,60,6,'#ac8041')+rep(6,k=>ellipse(42,21,k*30,['#4b9481','#9581be','#c48274'][i],1.3))+star(0,0,18,['#4b9481','#9581be','#c48274'][i]))))}
+module.exports = {media}
+if (require.main === module) {
 const out=`<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" media="(max-width:730px), (max-width:960px) and (max-height:520px) and (pointer:coarse)" content="#faf6ed"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline';base-uri 'none'"><title>兔不乖 · 知间 ｜ 浮光胶囊 · 工作台预览</title><style>${src('style.css')+'\n'+src('depth.css')+'\n'+src('pages.css')+src('access.css')}</style></head><body><div id="app"></div><dialog></dialog><div id="note" role="status"></div><script>const media=${JSON.stringify(media)};\n${src('home.js')+src('content.js')+'\n'+src('access.js')+'\n'+src('pages.js')+'\n'+src('motion.js')+'\n'}</script></body></html>`
 fs.writeFileSync(path.join(__dirname,'../index.html'),out)
+}
