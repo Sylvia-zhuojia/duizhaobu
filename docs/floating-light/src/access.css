@@ -1,0 +1,354 @@
+
+.site .user{gap:15px}
+.site .switch span{max-width:5em;text-overflow:ellipsis;overflow:hidden}
+.signout,.sampleLink{height:40px;border-radius:30px;gap:6px;font-size:14px;color:#404b62;background:#ffffffa1;padding:0 15px;box-shadow:var(--chip);border:1px solid #fff}
+.signout svg.lucide{width:16px}
+.signout:hover{color:#983c46;background:#fff7f4}
+.sampleLink:hover{color:var(--mint);transform:translateY(-1px)}
+.access{padding-bottom:42px}
+.access .brand{display:flex;align-items:center;gap:10px}
+.access main{position:relative;animation:rise .4s ease-out}
+.accessWrap{width:min(1100px,90%);min-height:calc(100svh - 170px);margin:auto;display:grid;grid-template-columns:1.15fr 1fr;gap:9%;align-items:center;padding:24px 0 44px}
+.starpiece{aspect-ratio:1;position:relative;max-width:560px;margin:auto}
+.authdial{position:absolute;inset:0;filter:drop-shadow(0 12px 20px #714e3115)}
+.starpiece:before{content:"";position:absolute;inset:8%;border-radius:50%;background:linear-gradient(150deg,#fff9,#fff3);box-shadow:inset 0 2px 6px white,0 18px 42px #91683914}
+.starpiece .miniCard{position:absolute;top:0;left:39%;width:22%;transition:transform .55s}
+.starpiece .miniCard:nth-child(3){left:0;top:57%;transform:rotate(-11deg)}
+.starpiece .miniCard:nth-child(4){left:78%;top:57%;transform:rotate(11deg)}
+.starpiece:hover .miniCard{translate:0 -3px}
+.accessPane{padding:40px 44px 32px;border-radius:34px;background:linear-gradient(135deg,#fffffff7,#ffffffba);box-shadow:var(--rim-light),0 2px 3px #40455315,0 24px 56px -20px #4236572c;min-width:0}
+.seal{height:76px;display:flex;justify-content:center;margin-bottom:16px}
+.seal svg{width:110px}
+.accessPane h1{text-align:center;font-size:32px}
+.accessPane p{text-align:center;margin:10px auto 30px;color:#5c6275;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.access .inputLabel,.sexline legend{font-size:15px;font-weight:500;color:#2a3855;display:block;min-width:0}
+.access .inputLabel>input,.access select,.access textarea,.boxinput,.sexline span,.pin i{width:100%;height:49px;border:1px solid #37426221;border-radius:15px;background:#fffefaab;box-shadow:inset 0 2px 4px #323c5710,0 1px 0 white;margin-top:9px;padding:0 14px;color:inherit;font:400 16px "PingFang SC","Microsoft YaHei",sans-serif;min-width:0;max-width:100%}
+.access :is(input,textarea)::placeholder{color:#848797;font-weight:400}
+.access input[type=date],.access input[type=time]{appearance:none;padding:0 10px;display:block}
+.access input[type=time]:disabled{background:#ebebeea8;color:#8b9099}
+.access select{appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,#687489 50%),linear-gradient(135deg,#687489 50%,transparent 50%);background-position:calc(100% - 19px) center,calc(100% - 14px) center;background-size:5px 5px;background-repeat:no-repeat}
+.access select:disabled{opacity:.8}
+.access textarea{height:80px;padding:12px 15px;line-height:1.6}
+.boxinput{display:flex;align-items:center;gap:10px}
+.boxinput svg{width:18px;height:18px;flex:none;color:#76839a}
+.boxinput input{flex:1;min-width:0;outline:none;height:100%}
+.access .inputLabel>input:focus,.access textarea:focus,.access select:focus,.boxinput:focus-within,.pin:focus-within .cursor,.sexline input:focus-visible+span{background-color:#fff;border-color:#4c8d7e;outline:3px solid #42867618}
+.access .prim{min-height:51px;width:100%;font-size:16px;gap:12px;background:linear-gradient(155deg,#428372,#245f53 68%,#205345);box-shadow:var(--inked)}
+.access .issue{font-size:14px;color:#983e45;min-height:25px;line-height:1.5}
+.access .issue:not(:empty){padding:8px 0}
+.notice,.previewNote{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:22px;color:#687285;font-size:13px;line-height:1.65}
+.notice svg,.previewNote svg{width:16px;height:16px;flex:none}
+.inline{font-size:14px;color:#29695a;font-weight:500;gap:6px;min-height:32px}
+.inline svg.lucide{width:16px;height:16px}
+.inline:hover{color:#96622d}
+.inline:disabled{color:#73778a;cursor:default}
+.demoOTP{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#e5f2ec;border-radius:14px;color:#2b6356;font-size:14px}
+.demoOTP strong{font-size:17px;letter-spacing:.12em;margin-left:7px}
+.demoOTP .inline{margin-left:auto}
+.pin{position:relative;display:block;margin:18px 0 10px}
+.pin input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:text}
+.pin span{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.pin i{font-size:23px;font-weight:600;margin:0;padding:0;height:56px}
+.codeLinks{gap:6px}
+.intake{width:min(1000px,91%);margin:clamp(12px,5vh,70px) auto 0;display:grid;grid-template-columns:34% 58%;column-gap:8%;grid-template-rows:auto 1fr;align-items:start}
+.intakeIntro{grid-column:2;grid-row:1;margin-bottom:26px}
+.formheading,.steps,.steps span,.formbuttons,.clocklabel,.unknown,.sexline>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.formheading h1{font-size:32px}
+.formheading h2{font-size:22px}
+.formheading small,.morefields>small,.mobileNotice{color:#697488}
+.steps{width:100%;margin-top:20px}
+.steps hr{flex:1;margin:0;border-color:#606d8230}
+.steps span{gap:9px;font-size:15px;color:#70778b}
+.steps .done{color:#236054;font-weight:600}
+.steps i{width:29px;height:29px;border-radius:50%;background:#fffc;border:1px solid white;box-shadow:var(--chip);font:500 14px sans-serif}
+.steps .done i{background:linear-gradient(145deg,#4a8976,#215d50);color:white;box-shadow:var(--inked);border:none}
+.intakeform{grid-column:2;grid-row:2;padding:28px 34px 32px;min-width:0;background:linear-gradient(145deg,#fffffffa,#ffffffb5)}
+.intakeform .formheading{margin-bottom:21px}
+.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sexline{padding:0;margin:0;border:none;min-width:0}
+.sexline legend{padding:0}
+.sexline label{position:relative;flex:1;cursor:pointer}
+.sexline input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:pointer}
+.sexline span{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;box-shadow:var(--chip);border-color:white;background:var(--glass)}
+.sexline svg{display:none;width:16px;height:16px}
+.sexline input:checked+span{background:#def0e8;border-color:#84b4a5;box-shadow:inset 0 1px 4px #37695516;color:#215e4e;font-weight:600}
+.sexline input:checked+span svg{display:block}
+.inputLabel small,.sexline small{display:inline;margin-left:4px;font-size:12px;color:#687389;font-weight:400}
+.clocklabel{gap:3px}
+.unknown{font-size:12px;color:#49655e;gap:4px;cursor:pointer}
+.unknown input{accent-color:#265e52;margin:0;width:15px;height:15px}
+.morefields{display:grid;gap:18px}
+.morefields>small{margin-top:-8px}
+.formbuttons .inline{padding-right:18px}
+.identity{grid-column:1;grid-row:1/3;position:relative;align-self:center;margin-bottom:20px}
+.passport{position:relative;overflow:hidden;isolation:isolate;text-align:center;background:#ffffffc2;border-radius:30px;padding:26% 26px 28px}
+.passport .mountain{height:auto;mask-image:linear-gradient(black 74%,transparent)}
+.passport .stamp{position:absolute;right:-15px;bottom:-21px;width:132px;height:132px;opacity:.14;z-index:-1;transform:rotate(22deg)}
+.passport .profileAv{border:5px solid white;width:84px;height:84px;margin:auto;font-size:38px;box-shadow:0 5px 16px #284a4726;background:linear-gradient(#effdf7,#c5e7db)}
+.passport h2{margin:16px 0 6px}
+.passport small{color:#626d80}
+#summary{margin-top:25px;border-top:1px solid #30476418;padding:16px 3px 0;text-align:left}
+#summary div{display:flex;align-items:center;gap:14px;min-height:38px;color:#445471;overflow-wrap:anywhere}
+#summary svg{width:17px;height:17px;color:#467662;flex:none}
+.mobileNotice{display:none}
+@media(min-width:941px) and (max-width:1200px){.site .user{gap:8px}.site .switch span,.site .switch>svg{display:none}.site>header nav button{padding:0 12px}}
+@media(max-width:1020px){.accessWrap{gap:4%;grid-template-columns:1fr 1.1fr;width:93%}.accessPane{padding:32px 26px}.intake{width:94%;grid-template-columns:34% 62%;column-gap:4%}.intakeform{padding:26px 24px}.site .user{gap:9px}}
+@media(max-width:940px){
+ .site .brand b{font-size:17px}
+ .access>header .brand b{display:block}
+ .site .signout{font-size:13px;padding:0 10px;gap:4px}
+ .site>header nav button{padding:0 10px}
+ .intake{max-width:620px;display:block}
+ .identity{display:none}
+ .mobileNotice{display:block;text-align:center;margin-top:20px}
+}
+@media(max-width:730px){
+ .access>header{height:70px;align-items:center;padding:0 18px}
+ .access>header .brand b{font-size:17px}
+ .access .brand{gap:7px}
+ .accessWrap{min-height:0;display:block;width:min(91%,460px);padding:0;margin-top:4px}
+ .accessArt{position:relative;margin:auto;width:clamp(160px,27svh,254px)}
+ .starpiece .miniCard{padding:2px;border-radius:4px}
+ .starpiece .miniCard svg{border-radius:2px}
+ .seal{display:none}
+ .accessPane{border-radius:26px;padding:26px 22px;margin-top:17px}
+ .accessPane h1{font-size:26px}
+ .accessPane p{margin:8px auto 22px;font-size:14px;text-wrap:balance}
+ .accessPane .notice{font-size:12px;margin-top:17px}
+ .sampleLink{font-size:13px;height:34px;gap:3px;padding:0 12px}
+ .intake{width:92%;margin:14px auto 0}
+ .formheading h1{font-size:26px}
+ .intakeIntro{padding:0 4px;margin-bottom:20px}
+ .intakeform{padding:22px 18px}
+ .intakeform .formheading{margin-bottom:16px}
+ .formheading h2{font-size:20px}
+ .steps{margin-top:16px}
+ .steps span{font-size:14px}
+ .fieldgrid{gap:16px 12px}
+ .sexline>div{gap:9px}
+ .sexline span{height:43px}
+ .access .inputLabel,.sexline legend{font-size:14px}
+ .access .inputLabel>input,.access select,.boxinput{padding:0 10px;height:46px}
+ .access select{padding-right:26px}
+ .access .prim{min-height:47px}
+ .site .user{gap:9px}
+ .site .signout{height:34px;padding:0 10px}
+ .site .signout svg.lucide{width:14px}
+ .pin i{height:46px;border-radius:12px}
+ .pin span{gap:6px}
+ .demoOTP{padding:6px 10px}
+ .unknown{font-size:12px}
+}
+@media(max-width:405px){
+ .clocklabel{gap:2px}.unknown{gap:2px}.unknown input{width:13px;height:13px}
+ .access input[type=date],.access input[type=time]{padding:0 6px}
+ .site>header .brand img{width:32px;height:32px}
+ .site>header .brand b{font-size:16px}
+ .site .user{gap:7px}
+}
+@media(max-width:375px){
+ .site .signout svg{display:none}.site .user{gap:6px}
+ .fieldgrid .inputLabel:has([name=date]),.fieldgrid .inputLabel:has(.clocklabel){grid-column:1/-1}
+ .pin span{gap:4px}.demoOTP{gap:5px}.demoOTP strong{font-size:15px}
+ .accessPane{padding:23px 17px}
+ .site>header:not(.access>header) .brand b{font-size:15px}
+ .site>header{padding-inline:12px}
+}
+
+
+.formbuttons .prim{flex:1;min-width:0;padding:0 12px}
+.formbuttons .inline{padding-right:4px}
+.sexline input:focus-visible+span{outline:3px solid #427f78}
+@media(max-width:375px){
+ .formbuttons .prim{font-size:14px;gap:4px}
+ .demoOTP svg{display:none}
+ .demoOTP .inline{font-size:13px}
+ .codeLinks .inline{font-size:13px}
+}
+@media(min-width:731px) and (max-width:815px){
+ .site>header nav button{padding:0 7px;font-size:13px}
+ .site>header .user{gap:6px}
+ .site>header .signout svg{display:none}
+}
+@media(min-width:1201px) and (max-width:1320px){
+ .site>header .user .switch span{max-width:3.2em}
+}
+@media(max-height:800px) and (min-width:941px){
+ .access>header{height:72px}
+ .intake{margin:4px auto 0}
+ .intakeIntro{margin-bottom:16px}
+ .intakeform{padding:22px 30px 24px}
+ .steps{margin-top:12px}
+ .fieldgrid{gap:14px 20px}
+ .accessWrap{min-height:calc(100svh - 100px)}
+}
+
+
+/* 共用工作台的星仪、玻璃底栏和入口组件 */
+.access .brand img{width:64px;height:64px}
+.access .brand b{font-size:24px}
+.access .brand small{font-size:10px}
+.access .progressNav span{display:flex;align-items:center;justify-content:center;height:39px;padding:0 18px;gap:6px;border-radius:30px;white-space:nowrap}
+.progressNav svg{width:16px;height:16px}
+.paststep{color:#2c6c5c}
+.access.signin{padding-bottom:0}
+.signin .hero h1{font-size:36px;letter-spacing:.06em;margin-bottom:9px}
+.signin .hero p{font-size:15px;max-width:315px;overflow-wrap:anywhere}
+.signin .hero{top:163px}
+.signin .depth:not(.mobile) .dial{width:600px;height:590px;top:98px;left:380px}
+.signin .depth:not(.mobile) .tone1 .card,.signin .depth:not(.mobile) .tone2 .card{top:421px}
+.signin .depth:not(.mobile) .tone1 .portal,.signin .depth:not(.mobile) .tone2 .portal{top:460px}
+.signin .depth:not(.mobile) .dock.loginDock{bottom:54px}
+.site .loginDock{width:870px;height:88px;padding:11px 14px 11px 24px;gap:18px}
+.site .loginDock.keyin{width:940px}
+.emailBox{display:flex;align-items:center;flex:1;gap:14px;min-width:0}
+.emailBox .sym,.demoOTP .sym{--base:#fbe5bf;color:#785125}
+.emailBox b{font-size:20px;white-space:nowrap}
+.emailBox input{min-width:0;flex:1;margin-left:10px;padding:4px 22px;border-left:1px solid #263b5a27;font-size:17px;line-height:2;color:#334463}
+.emailBox input:focus{outline:none;background:#fff9;border-radius:0 24px 24px 0}
+.loginDock:focus-within{outline:2px solid #32806d3d}
+.access .portal.gateButton{position:relative;left:auto;top:auto;display:flex;justify-content:space-between;align-items:center;gap:16px;width:207px;height:60px;padding:0 11px 0 23px;border-radius:38px;box-shadow:var(--float);background:linear-gradient(155deg,#ffffffde,#e2f5ee 46%,#cde8df);color:#1e554b}
+.access .portal.gateButton b{font-size:19px;letter-spacing:.05em}
+.access .portal.gateButton:hover{transform:translateY(-2px)}
+.access .portal.gateButton:hover .arrow{transform:rotate(45deg)}
+.access .portal.gateButton:active{transform:translateY(1px)}
+.gateHint,.loginDock .issue:not(:empty){position:absolute;top:calc(100% + 13px);width:100%;left:0;display:flex;justify-content:center;gap:6px;align-items:center;color:#636778;font-size:13px}
+.gateHint svg{width:16px;height:16px}
+.gateHint .inline{font-size:13px;min-height:20px}
+.gateHint span{margin:0 16px}
+.loginDock .issue:empty{display:none}
+.loginDock .issue:not(:empty){padding:0;min-height:0;color:#993838;pointer-events:none}
+.loginDock:has(.issue:not(:empty)) .gateHint span{opacity:0}
+.signin .demoOTP{background:transparent;padding:0;gap:12px}
+.signin .pin{margin:0;width:333px}
+.signin .pin i{height:52px;background:#ffffffd9;border-radius:16px}
+.signin .pin span{gap:7px}
+.intake{width:min(1100px,91%);grid-template-columns:40% 53%;column-gap:7%}
+.intakeIntro{position:relative;margin-bottom:20px}
+.intakeIntro h1{margin-left:8px}
+.littleStars{display:none}
+.identity{align-self:center;margin:0}
+.passport{padding:0;background:none;border:none;box-shadow:none;backdrop-filter:none;overflow:visible}
+.passport .stamp,.passport .profileAv{display:none}
+.identityArt{max-width:400px;margin:auto}
+.passport h2{margin:10px 0 3px}
+#summary{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 15px;margin-top:18px;padding:12px;border:1px solid white;background:var(--glass);border-radius:36px;box-shadow:var(--float)}
+#summary div{gap:6px;min-height:23px;font-size:14px}
+#summary svg{width:15px}
+.intakeform{background:var(--glass);box-shadow:var(--float);border-radius:33px}
+.intakeform .formheading h2{display:flex;gap:10px;align-items:center}
+.intakeform .formheading .sym{--base:#e3f0dd}
+.access .inputLabel>input,.access select,.access textarea,.boxinput,.sexline span{background-color:#ffffffa6;border-radius:28px;border:1px solid white;box-shadow:var(--chip);padding-left:18px}
+.access .inputLabel>input:hover,.access .inputLabel select:hover,.boxinput:hover{background-color:white}
+.access .intakeform textarea{border-radius:20px}
+.sexline>div{padding:4px;border-radius:40px;background:#edeff480;box-shadow:var(--cut);gap:3px;margin-top:9px}
+.sexline span{height:38px;background:none;border:0;box-shadow:none;margin:0;padding:0}
+.sexline input:checked+span{background:linear-gradient(155deg,#4b617e,#263957);box-shadow:var(--inked);color:#fff}
+.sexline label:hover span{background-color:#fff}
+.formbuttons{justify-content:flex-end}
+.formbuttons .inline{margin-right:auto}
+.formbuttons .gateButton{flex-shrink:1}
+@media(min-width:731px) and (max-width:940px){
+ .access>header .brand b{font-size:16px}.access>header .brand img{width:42px;height:42px}
+ .access>header .progressNav span{font-size:13px;padding:0 10px}
+ .access>header .progressNav svg{display:none}
+ .access .intake{max-width:580px}
+}
+@media(max-width:730px){
+ .access>header{height:124px;align-items:flex-start;padding-top:13px}
+ .access>header .brand img{width:46px;height:46px}
+ .access>header .brand b{font-size:19px}
+ .access>header .brand small{font-size:8px}
+ .access>header .signout,.access>header .sampleLink{margin-top:6px}
+ .access>header .progressNav{display:flex;top:69px}
+ .access .progressNav span{flex:1;padding:0 4px;font-size:13px;height:34px}
+ .access .progressNav svg{display:none}
+ .signin .hero{display:block;top:79px;text-align:center;left:0;right:0}
+ .signin .hero h1{font-size:24px;margin:0 0 3px}
+ .signin .hero p{font-size:13px;max-width:94%;margin:auto}
+ .signin .mobile .tone0 .card{top:145px}
+ .signin .mobile .dock.loginDock{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;height:145px;padding:12px 15px;bottom:25px}
+ .mobile .loginDock .emailBox{grid-column:1/-1;gap:8px}
+ .mobile .emailBox b{font-size:16px}
+ .mobile .emailBox .sym{width:31px;height:31px}
+ .mobile .emailBox input{font-size:16px;padding:4px 0 4px 10px;margin:0}
+ .mobile .gateHint{position:static;grid-row:2;grid-column:1;max-width:146px;gap:4px;text-align:left;font-size:12px;line-height:1.55}
+ .mobile .gateHint svg{flex:none}
+ .access .mobile .portal.gateButton{grid-row:2;grid-column:2;width:100%;height:50px;gap:6px;padding:0 8px 0 14px;flex-direction:row}
+ .access .mobile .portal.gateButton b{font-size:16px}
+ .mobile .portal.gateButton .arrow{display:flex;width:32px;height:32px}
+ .mobile .loginDock.keyin{height:189px;bottom:-19px;grid-template-columns:1fr 1fr;gap:7px}
+ .mobile .demoOTP{grid-column:1/-1;justify-content:space-between;gap:8px}
+ .mobile .demoOTP strong{font-size:17px}
+ .mobile .demoOTP .sym{width:28px;height:28px}
+ .mobile .pin{width:100%;grid-column:1/-1;grid-row:2}
+ .mobile .pin i{height:44px}
+ .mobile .keyin .gateHint,.access .mobile .keyin .portal.gateButton{grid-row:3}
+ .mobile .keyin .gateHint{display:flex;flex-direction:column;gap:1px}
+ .mobile .keyin .gateHint span{display:none}
+ .mobile .keyin .issue:not(:empty){background:#fff6f2;top:4px;border-radius:22px;left:3%;width:94%;height:39px}
+ .signin:has(.keyin) .space{overflow:visible;margin-bottom:50px}
+ .intakeIntro{height:83px;display:flex;align-items:center}
+ .formheading h1{font-size:24px;margin-left:0}
+ .intakeIntro>.formheading{flex-direction:column;gap:2px;align-items:flex-start}
+ .littleStars{display:block;position:absolute;right:2%;top:-9px;width:107px;pointer-events:none}
+ .littleStars>svg{height:auto}
+ .littleStars .miniCard{position:absolute;left:-8px;top:24px;width:43px;transform:rotate(-12deg);padding:2px;border-radius:4px}
+ .littleStars .miniCard svg{border-radius:2px}
+ .intake{margin:10px auto 0}
+ .intakeIntro{margin-bottom:13px}
+ .intakeform{border-radius:25px}
+ .intakeform .formheading .sym{width:33px;height:33px}
+ .access .inputLabel>input,.boxinput,.access select{padding-left:12px}
+ .access .inputLabel>input[type=date],.access .inputLabel>input[type=time]{padding-left:8px}
+ .access .formbuttons .portal.gateButton{height:52px;width:165px;padding:0 8px 0 18px;gap:6px}
+ .access .formbuttons .portal.gateButton b{font-size:17px}
+ .formbuttons .gateButton .arrow{width:35px;height:35px}
+}
+@media(max-width:360px){
+ .access .progressNav span{font-size:12px}
+ .access>header .brand b{font-size:17px}
+ .access>header .brand img{width:39px;height:39px}
+}
+
+
+@media(max-width:730px){
+ .signin .mobile .dock.loginDock{width:360px;bottom:84px}
+ .signin .mobile .loginDock.keyin{width:360px;bottom:31px}
+ .signin .mobile .dial{width:332px;height:327px;top:170px;left:29px}
+ .signin .mobile .tone0 .card{width:75px;height:92px;top:153px;left:157px}
+ .signin .mobile .tone1 .card,.signin .mobile .tone2 .card{width:84px;height:103px;top:369px}
+ .signin .mobile .tone1 .card{left:46px}
+ .signin .mobile .tone2 .card{left:260px}
+ .signin .mobile .entry .portal{top:496px}
+ .signin .mobile .hero p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .signin:has(.keyin) .space{margin-bottom:0}
+ .signin .space{margin-bottom:-30px}
+ .signin .gateHint .inline{font-size:12px}
+ .signin .mobile .loginDock .issue:not(:empty){top:auto;bottom:100%}
+}
+
+@media(max-width:730px){
+ .signin .mobile .dock.loginDock.keyin{height:182px;bottom:68px;grid-template-columns:1fr 1fr;padding:10px 16px;gap:7px 12px}
+ .mobile .loginDock.keyin .gateHint{max-width:none;align-items:center}
+ .mobile .keyin .gateButton{justify-self:end}
+ .signin .mobile .dock.loginDock.keyin .issue:not(:empty){top:auto;bottom:100%;background:transparent;height:24px}
+ .signin:has(.keyin) .space{margin-bottom:-45px}
+}
+.signin .loginDock:has(.issue:not(:empty)) .gateHint{opacity:0}
+.signin .mobile .loginDock:has(.issue:not(:empty)) .gateHint{opacity:1}
+@media(min-width:731px) and (max-width:1050px){
+ .access.adding>header .brand img{width:43px;height:43px}
+ .access.adding>header .brand b{font-size:17px}
+ .access.adding>header .progressNav span{padding:0 12px;font-size:14px}
+}
+.signin .loginDock:has(.issue:not(:empty)) .gateHint{opacity:1}
+.signin .loginDock .issue:not(:empty){max-width:230px;margin:auto;right:0;background:#fbf6ee;border-radius:18px}
+.signin .loginDock:has(.issue:not(:empty)) .gateHint{gap:28px}
+.signin .mobile .loginDock:has(.issue:not(:empty)) .gateHint{gap:1px}
+.signin .mobile .dock.loginDock.keyin .issue:not(:empty){max-width:none;background:#fffaf3}
+.access .sexline input:focus-visible+span{outline:2px solid #6ba596;outline-offset:2px}
+@media (min-width:731px) and (max-width:980px){
+ .site>header .user .switch span{display:none}
+ .site>header .brand img{width:44px;height:44px}
+}
